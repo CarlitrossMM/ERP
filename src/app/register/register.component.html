@@ -1,0 +1,154 @@
+<div class="register-container">
+  <p-card class="register-card">
+    <div class="register-header">
+      <div class="register-icon">
+        <i class="pi pi-user-plus"></i>
+      </div>
+      <h2>Crear Cuenta</h2>
+      <p>Completa todos los campos para registrarte</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="register-form">
+      <div class="form-grid">
+        <!-- Usuario -->
+        <div class="field">
+          <label for="username">Usuario <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-user input-icon"></i>
+            <input id="username" type="text" pInputText formControlName="username" placeholder="Nombre de usuario"
+              class="w-full" />
+          </div>
+          @if (registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> El usuario es requerido</small>
+          }
+          @if (registerForm.get('username')?.touched && registerForm.get('username')?.hasError('whitespace')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> No se permiten solo espacios</small>
+          }
+          @if (registerForm.get('username')?.touched && registerForm.get('username')?.hasError('invalidChars')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Solo se permiten letras, sin caracteres
+            especiales</small>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-envelope input-icon"></i>
+            <input id="email" type="email" pInputText formControlName="email" placeholder="correo@ejemplo.com"
+              class="w-full" />
+          </div>
+          @if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> El email es requerido</small>
+          }
+          @if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('email')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Email inválido</small>
+          }
+        </div>
+
+        <!-- Contraseña -->
+        <div class="field">
+          <label for="password">Contraseña <span class="required">*</span></label>
+          <p-password id="password" formControlName="password" placeholder="Mínimo 10 caracteres" [toggleMask]="true"
+            [feedback]="true" styleClass="w-full" inputStyleClass="w-full" />
+          @if (registerForm.get('password')?.touched && registerForm.get('password')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> La contraseña es requerida</small>
+          }
+          @if (registerForm.get('password')?.touched && registerForm.get('password')?.hasError('minlength')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Mínimo 10 caracteres</small>
+          }
+          @if (registerForm.get('password')?.touched && registerForm.get('password')?.hasError('specialChar')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Debe incluir al menos un símbolo: @ # $ % &
+            * ! ?</small>
+          }
+        </div>
+
+        <!-- Confirmar Contraseña -->
+        <div class="field">
+          <label for="confirmPassword">Confirmar Contraseña <span class="required">*</span></label>
+          <p-password id="confirmPassword" formControlName="confirmPassword" placeholder="Repite tu contraseña"
+            [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" />
+          @if (registerForm.get('confirmPassword')?.touched &&
+          registerForm.get('confirmPassword')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Confirma tu contraseña</small>
+          }
+          @if (registerForm.get('confirmPassword')?.touched && registerForm.hasError('passwordMismatch')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Las contraseñas no coinciden</small>
+          }
+        </div>
+
+        <!-- Nombre Completo -->
+        <div class="field full-width">
+          <label for="fullName">Nombre Completo <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-id-card input-icon"></i>
+            <input id="fullName" type="text" pInputText formControlName="fullName" placeholder="Tu nombre completo"
+              class="w-full" />
+          </div>
+          @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> El nombre es requerido</small>
+          }
+          @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.hasError('whitespace')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> No se permiten solo espacios</small>
+          }
+          @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.hasError('invalidChars')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Solo se permiten letras, sin caracteres
+            especiales</small>
+          }
+        </div>
+
+        <!-- Dirección -->
+        <div class="field full-width">
+          <label for="address">Dirección <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-map-marker input-icon"></i>
+            <input id="address" type="text" pInputText formControlName="address" placeholder="Tu dirección"
+              class="w-full" />
+          </div>
+          @if (registerForm.get('address')?.touched && registerForm.get('address')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> La dirección es requerida</small>
+          }
+          @if (registerForm.get('address')?.touched && registerForm.get('address')?.hasError('whitespace')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> No se permiten solo espacios</small>
+          }
+        </div>
+
+        <!-- Fecha de Nacimiento -->
+        <div class="field">
+          <label for="birthDate">Fecha de Nacimiento <span class="required">*</span></label>
+          <p-datepicker id="birthDate" formControlName="birthDate" [showIcon]="true" [maxDate]="maxDate"
+            dateFormat="dd/mm/yy" placeholder="dd/mm/aaaa" styleClass="w-full" inputStyleClass="w-full" />
+          @if (registerForm.get('birthDate')?.touched && registerForm.get('birthDate')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> La fecha de nacimiento es requerida</small>
+          }
+          @if (registerForm.get('birthDate')?.touched && registerForm.get('birthDate')?.hasError('underage')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Debes ser mayor de 18 años</small>
+          }
+        </div>
+
+        <!-- Teléfono -->
+        <div class="field">
+          <label for="phone">Teléfono <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="pi pi-phone input-icon"></i>
+            <input id="phone" type="text" pInputText formControlName="phone" placeholder="10 dígitos" class="w-full"
+              maxlength="10" />
+          </div>
+          @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('required')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> El teléfono es requerido</small>
+          }
+          @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.hasError('pattern')) {
+          <small class="error-msg"><i class="pi pi-exclamation-circle"></i> Solo 10 dígitos numéricos</small>
+          }
+        </div>
+      </div>
+
+      <p-button type="submit" label="Crear Cuenta" icon="pi pi-check" styleClass="w-full register-btn" size="large"
+        [disabled]="registerForm.invalid" />
+    </form>
+
+    <div class="register-footer">
+      <p>¿Ya tienes cuenta? <a routerLink="/login" class="link">Inicia sesión</a></p>
+    </div>
+  </p-card>
+</div>

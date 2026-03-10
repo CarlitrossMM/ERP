@@ -1,0 +1,54 @@
+<div class="dash-page">
+    <div class="dash-welcome" style="margin-bottom: 20px;">
+        <h2 style="font-size: 20px; color: #333; margin: 0;">Bienvenido, {{ auth.user?.fullName }}</h2>
+    </div>
+    <div class="dash-header">
+        <h1><i class="pi pi-chart-bar"></i> Dashboard — {{ groupName }}</h1>
+        <p-button label="Crear Ticket" icon="pi pi-plus" (onClick)="goToCreate()" />
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card total"><span class="stat-num">{{ stats.total }}</span><span class="stat-lbl">Total</span>
+        </div>
+        <div class="stat-card pending"><span class="stat-num">{{ stats.pending }}</span><span
+                class="stat-lbl">Pendientes</span></div>
+        <div class="stat-card progress"><span class="stat-num">{{ stats.inProgress }}</span><span class="stat-lbl">En
+                progreso</span></div>
+        <div class="stat-card review"><span class="stat-num">{{ stats.review }}</span><span
+                class="stat-lbl">Revisión</span></div>
+        <div class="stat-card done"><span class="stat-num">{{ stats.done }}</span><span class="stat-lbl">Hechos</span>
+        </div>
+        <div class="stat-card blocked"><span class="stat-num">{{ stats.blocked }}</span><span
+                class="stat-lbl">Bloqueados</span></div>
+    </div>
+
+    <div class="dash-actions">
+        <p-button label="Tablero Kanban" icon="pi pi-objects-column" severity="secondary" [outlined]="true"
+            (onClick)="goToKanban()" />
+        <p-button label="Lista de Tickets" icon="pi pi-list" severity="secondary" [outlined]="true"
+            (onClick)="goToTicketList()" />
+    </div>
+
+    <p-card>
+        <h3 class="section-title"><i class="pi pi-clock"></i> Tickets Recientes</h3>
+        <div class="recent-list">
+            @for (t of recentTickets; track t.id) {
+            <div class="recent-item" (click)="openTicket(t.id)">
+                <div class="recent-info">
+                    <strong>#{{ t.id }}</strong> {{ t.title }}
+                </div>
+                <div class="recent-meta">
+                    <p-tag [value]="t.status" [severity]="getSeverity(t.status)" />
+                    <span class="priority-badge">{{ t.priority }}</span>
+                    <span class="assigned">{{ t.assignedTo || 'Sin asignar' }}</span>
+                </div>
+            </div>
+            }
+            @empty {
+            <p class="empty">No hay tickets en este grupo</p>
+            }
+        </div>
+    </p-card>
+
+    <div class="llm-tag">Modelo LLM: {{ llmModel }}</div>
+</div>

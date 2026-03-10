@@ -1,0 +1,22 @@
+<div class="gs-container">
+    <div class="gs-header">
+        <h1><i class="pi pi-th-large"></i> Selecciona un Grupo</h1>
+        <p>Elige el grupo en el que deseas trabajar</p>
+    </div>
+    <div class="gs-grid">
+        @for (group of groups; track group.id) {
+        <p-card class="gs-card" (click)="selectGroup(group)">
+            <div class="gs-card-content">
+                <div class="gs-icon-wrap"><i [class]="group.icon"></i></div>
+                <h3>{{ group.name }}</h3>
+                <p>{{ group.description }}</p>
+                <div class="gs-meta">
+                    <span><i class="pi pi-users"></i> {{ group.members.length }} miembros</span>
+                    <span><i class="pi pi-ticket"></i> {{ group.ticketCount }} tickets</span>
+                </div>
+            </div>
+        </p-card>
+        }
+    </div>
+    <div class="llm-tag">Modelo LLM: {{ llmModel }}</div>
+</div>

@@ -1,0 +1,31 @@
+<div class="login-container">
+  <p-card class="login-card">
+    <div class="login-header">
+      <div class="login-icon"><i class="pi pi-lock"></i></div>
+      <h2>Iniciar Sesión</h2>
+      <p>Ingresa tus credenciales para acceder al sistema</p>
+    </div>
+    <div class="login-form">
+      <div class="field">
+        <label for="username">Usuario o Email</label>
+        <div class="input-wrapper"><i class="pi pi-user input-icon"></i>
+          <input id="username" type="text" pInputText [(ngModel)]="username" placeholder="usuario o correo"
+            class="w-full" (keyup.enter)="onLogin()" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <p-password id="password" [(ngModel)]="password" placeholder="Tu contraseña" [toggleMask]="true"
+          [feedback]="false" styleClass="w-full" inputStyleClass="w-full" (keyup.enter)="onLogin()" />
+      </div>
+      <p-button label="Entrar" icon="pi pi-sign-in" styleClass="w-full" size="large" (onClick)="onLogin()" />
+    </div>
+    <div class="login-footer">
+      <p>¿No tienes cuenta? <a routerLink="/register" class="link">Regístrate aquí</a></p>
+      <div class="credentials-hint">
+        <small><strong>superAdmin</strong> / Admin&#64;1234 — Acceso completo</small><br>
+        <small><strong>userNormal</strong> / User&#64;12345 — Acceso limitado</small>
+      </div>
+    </div>
+  </p-card>
+</div>

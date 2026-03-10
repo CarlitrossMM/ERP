@@ -1,0 +1,41 @@
+<div class="home-page">
+    <h1 class="page-title"><i class="pi pi-home"></i> Bienvenido, {{ fullName }}</h1>
+    <div class="home-grid">
+        <p-card class="info-card">
+            <h3><i class="pi pi-users"></i> Mi Grupo</h3>
+            <p class="group-name">{{ group }}</p>
+        </p-card>
+        <p-card class="stat-card open">
+            <div class="stat-num">{{ stats.open }}</div>
+            <div class="stat-lbl">Pendientes</div>
+        </p-card>
+        <p-card class="stat-card progress">
+            <div class="stat-num">{{ stats.inProgress }}</div>
+            <div class="stat-lbl">En progreso</div>
+        </p-card>
+        <p-card class="stat-card done">
+            <div class="stat-num">{{ stats.done }}</div>
+            <div class="stat-lbl">Completados</div>
+        </p-card>
+    </div>
+
+    <p-card>
+        <h3 class="section-title"><i class="pi pi-ticket"></i> Mis Tickets</h3>
+        <div class="tickets-list">
+            @for (t of myTickets; track t.id) {
+            <div class="ticket-row">
+                <div class="tr-left">
+                    <span class="tid">#{{ t.id }}</span>
+                    <span class="ttitle">{{ t.title }}</span>
+                </div>
+                <div class="tr-right">
+                    <p-tag [value]="t.priority" [severity]="getPrioritySeverity(t.priority)" />
+                    <p-tag [value]="t.status" [severity]="getStatusSeverity(t.status)" />
+                    <span class="tdate"><i class="pi pi-calendar"></i> {{ t.dueDate }}</span>
+                </div>
+            </div>
+            }
+            @empty { <p class="empty">No tienes tickets asignados</p> }
+        </div>
+    </p-card>
+</div>

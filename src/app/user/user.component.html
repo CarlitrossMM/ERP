@@ -1,0 +1,66 @@
+<div class="profile-page">
+    <h1 class="page-title"><i class="pi pi-user"></i> Mi Perfil</h1>
+    <div class="profile-grid">
+        <p-card>
+            <div class="profile-content">
+                <div class="profile-avatar"><i class="pi pi-user"></i></div>
+                <h2 class="profile-name">{{ userData.fullName }}</h2>
+                <span class="profile-role">{{ userData.role === 'superAdmin' ? 'Super Administrador' : 'Usuario'
+                    }}</span>
+                <div class="profile-details">
+                    <div class="detail-row">
+                        <div class="detail-icon"><i class="pi pi-user"></i></div>
+                        <div class="detail-info"><span class="dl">Usuario</span><span class="dv">{{ userData.username
+                                }}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon"><i class="pi pi-envelope"></i></div>
+                        <div class="detail-info"><span class="dl">Email</span><span class="dv">{{ userData.email
+                                }}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon"><i class="pi pi-map-marker"></i></div>
+                        <div class="detail-info"><span class="dl">Dirección</span><span class="dv">{{ userData.address
+                                }}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon"><i class="pi pi-calendar"></i></div>
+                        <div class="detail-info"><span class="dl">Fecha de Nacimiento</span><span class="dv">{{
+                                userData.birthDate }}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon"><i class="pi pi-phone"></i></div>
+                        <div class="detail-info"><span class="dl">Teléfono</span><span class="dv">{{ userData.phone
+                                }}</span></div>
+                    </div>
+                </div>
+            </div>
+        </p-card>
+        <div class="profile-sidebar">
+            <div class="ps-stats">
+                <p-card class="ps-card">
+                    <div class="ps-num">{{ stats.open }}</div>
+                    <div class="ps-lbl">Pendientes</div>
+                </p-card>
+                <p-card class="ps-card">
+                    <div class="ps-num">{{ stats.inProgress }}</div>
+                    <div class="ps-lbl">En progreso</div>
+                </p-card>
+                <p-card class="ps-card">
+                    <div class="ps-num">{{ stats.done }}</div>
+                    <div class="ps-lbl">Completados</div>
+                </p-card>
+            </div>
+            <p-card>
+                <h3 class="section-title"><i class="pi pi-ticket"></i> Tickets Asignados</h3>
+                <div class="mini-list">
+                    @for (t of myTickets; track t.id) {
+                    <div class="mini-item"><span class="mi-id">#{{ t.id }}</span><span class="mi-title">{{ t.title
+                            }}</span><p-tag [value]="t.status" [severity]="getStatusSeverity(t.status)" /></div>
+                    }
+                    @empty { <p class="empty">Sin tickets</p> }
+                </div>
+            </p-card>
+        </div>
+    </div>
+</div>

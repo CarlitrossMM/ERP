@@ -1,0 +1,55 @@
+<div class="tl-page">
+    <div class="tl-header">
+        <h1><i class="pi pi-list"></i> Lista de Tickets</h1>
+        <p-button label="Crear Ticket" icon="pi pi-plus" (onClick)="goCreate()" />
+    </div>
+
+    <div class="filters">
+        <p-button label="Todos" [outlined]="activeFilter !== 'all'" size="small" (onClick)="setQuickFilter('all')" />
+        <p-button label="Mis tickets" [outlined]="activeFilter !== 'mine'" size="small"
+            (onClick)="setQuickFilter('mine')" />
+        <p-button label="Sin asignar" [outlined]="activeFilter !== 'unassigned'" size="small"
+            (onClick)="setQuickFilter('unassigned')" />
+        <p-button label="Prioridad alta" [outlined]="activeFilter !== 'high'" size="small" severity="danger"
+            (onClick)="setQuickFilter('high')" />
+        <p-select [options]="statusOptions" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value"
+            placeholder="Estado" (onChange)="applyFilters()" [style]="{'min-width':'140px'}" />
+        <p-select [options]="priorityOptions" [(ngModel)]="selectedPriority" optionLabel="label" optionValue="value"
+            placeholder="Prioridad" (onChange)="applyFilters()" [style]="{'min-width':'140px'}" />
+    </div>
+
+    <p-card>
+        <p-table [value]="filteredTickets" [paginator]="true" [rows]="8" [rowHover]="true"
+            [showCurrentPageReport]="true" currentPageReportTemplate="{first}-{last} de {totalRecords}"
+            [sortMode]="'single'">
+            <ng-template #header>
+                <tr>
+                    <th pSortableColumn="id">ID <p-sortIcon field="id" /></th>
+                    <th pSortableColumn="title">Título <p-sortIcon field="title" /></th>
+                    <th pSortableColumn="status">Estado <p-sortIcon field="status" /></th>
+                    <th pSortableColumn="assignedTo">Asignado <p-sortIcon field="assignedTo" /></th>
+                    <th pSortableColumn="priority">Prioridad <p-sortIcon field="priority" /></th>
+                    <th pSortableColumn="dueDate">Fecha límite <p-sortIcon field="dueDate" /></th>
+                    <th>Acción</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-t>
+                <tr>
+                    <td><strong class="tid">#{{ t.id }}</strong></td>
+                    <td>{{ t.title }}</td>
+                    <td><p-tag [value]="t.status" [severity]="getSeverity(t.status)" /></td>
+                    <td>{{ t.assignedTo || 'Sin asignar' }}</td>
+                    <td><span class="priority-badge">{{ t.priority }}</span></td>
+                    <td>{{ t.dueDate }}</td>
+                    <td><p-button icon="pi pi-eye" [rounded]="true" size="small" [outlined]="true"
+                            (onClick)="openTicket(t.id)" /></td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="7" class="empty">No hay tickets que coincidan con los filtros</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+</div>

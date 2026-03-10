@@ -1,1 +1,82 @@
-/* You can add global styles to this file, and also import other style files */
+@import "primeicons/primeicons.css";
+
+:root {
+  --erp-green-50: #e8f5e9;
+  --erp-green-100: #c8e6c9;
+  --erp-green-200: #a5d6a7;
+  --erp-green-300: #81c784;
+  --erp-green-400: #66bb6a;
+  --erp-green-500: #4caf50;
+  --erp-green-600: #43a047;
+  --erp-green-700: #388e3c;
+  --erp-green-800: #2e7d32;
+  --erp-green-900: #1b5e20;
+  --erp-bg: #f0f7f0;
+  --erp-surface: #ffffff;
+  --erp-text: #1a1a2e;
+  --erp-text-secondary: #555;
+  --erp-border: #c8e6c9;
+  --erp-shadow: 0 4px 24px rgba(46, 125, 50, 0.10);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+  background: var(--erp-bg);
+  color: var(--erp-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* PrimeNG green overrides */
+.p-button {
+  background: var(--erp-green-600) !important;
+  border-color: var(--erp-green-600) !important;
+}
+
+.p-button:hover {
+  background: var(--erp-green-700) !important;
+  border-color: var(--erp-green-700) !important;
+}
+
+.p-button:focus {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--erp-green-300) !important;
+}
+
+.p-button-outlined {
+  background: transparent !important;
+  color: var(--erp-green-700) !important;
+  border-color: var(--erp-green-600) !important;
+}
+
+.p-button-outlined:hover {
+  background: var(--erp-green-50) !important;
+}
+
+.p-inputtext:focus,
+.p-password input:focus {
+  border-color: var(--erp-green-500) !important;
+  box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2) !important;
+}
+
+.p-card {
+  border-radius: 16px !important;
+  box-shadow: var(--erp-shadow) !important;
+  border: 1px solid var(--erp-border) !important;
+}
+
+.p-toast .p-toast-message-success {
+  background: var(--erp-green-50) !important;
+  border-left-color: var(--erp-green-600) !important;
+}

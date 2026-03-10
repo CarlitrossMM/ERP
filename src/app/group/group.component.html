@@ -1,0 +1,148 @@
+<div class="group-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">
+                <i class="pi pi-users"></i>
+                Gestión de Grupos
+            </h1>
+            <span class="total-badge">{{ groups.length }} grupos</span>
+        </div>
+        <p-button label="Nuevo Grupo" icon="pi pi-plus" (onClick)="openNew()" />
+    </div>
+
+    <!-- Total Card -->
+    <div class="total-section">
+        <div class="total-number-card">
+            <span class="total-label">Total</span>
+            <span class="total-number">{{ groups.length }}</span>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <p-card>
+        <p-table [value]="groups" [paginator]="true" [rows]="5" [rowHover]="true" [showCurrentPageReport]="true"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} grupos"
+            styleClass="p-datatable-striped">
+            <ng-template #header>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Nivel</th>
+                    <th>Autor</th>
+                    <th>Integrantes</th>
+                    <th>Tickets</th>
+                    <th>Descripción</th>
+                    <th style="width: 140px">Acciones</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-group let-i="rowIndex">
+                <tr>
+                    <td><strong>{{ group.nombre }}</strong></td>
+                    <td>
+                        <p-tag [value]="group.nivel" [severity]="getNivelSeverity(group.nivel)" />
+                    </td>
+                    <td>{{ group.autor }}</td>
+                    <td class="text-center">{{ group.integrantes }}</td>
+                    <td class="text-center">{{ group.tickets }}</td>
+                    <td class="desc-cell">{{ group.descripcion }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <p-button icon="pi pi-pencil" [rounded]="true" severity="info" [outlined]="true"
+                                size="small" (onClick)="editGroup(group, i)" />
+                            <p-button icon="pi pi-trash" [rounded]="true" severity="danger" [outlined]="true"
+                                size="small" (onClick)="deleteGroup(group, i)" />
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        <i class="pi pi-inbox"></i>
+                        <p>No hay grupos registrados</p>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+
+    <!-- Advance Section -->
+    <div class="advance-section">
+        <h2 class="section-title">
+            <i class="pi pi-chart-line"></i>
+            Advance
+        </h2>
+        <p-card>
+            <div class="advance-content">
+                <div class="advance-grid">
+                    @for (group of groups; track group.id) {
+                    <div class="advance-item">
+                        <div class="advance-item-header">
+                            <i class="pi pi-users"></i>
+                            <span>{{ group.nombre }}</span>
+                        </div>
+                        <div class="advance-bar">
+                            <div class="advance-progress" [style.width.%]="(group.tickets / 20) * 100"></div>
+                        </div>
+                        <span class="advance-percent">{{ group.tickets }} tickets</span>
+                    </div>
+                    }
+                </div>
+            </div>
+        </p-card>
+    </div>
+</div>
+
+<!-- Create / Edit Dialog -->
+<p-dialog [(visible)]="displayDialog" [header]="dialogTitle" [modal]="true" [style]="{ width: '520px' }"
+    [draggable]="false" [resizable]="false">
+    <div class="dialog-form">
+        <div class="form-row">
+            <label for="d-nombre">Nombre <span class="required">*</span></label>
+            <input id="d-nombre" type="text" pInputText [(ngModel)]="currentGroup.nombre" placeholder="Nombre del grupo"
+                class="w-full" />
+        </div>
+
+        <div class="form-row">
+            <label for="d-nivel">Nivel <span class="required">*</span></label>
+            <input id="d-nivel" type="text" pInputText [(ngModel)]="currentGroup.nivel"
+                placeholder="Alto / Medio / Bajo" class="w-full" />
+        </div>
+
+        <div class="form-row">
+            <label for="d-autor">Autor <span class="required">*</span></label>
+            <input id="d-autor" type="text" pInputText [(ngModel)]="currentGroup.autor" placeholder="Nombre del autor"
+                class="w-full" />
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-row">
+                <label for="d-integrantes">Integrantes</label>
+                <p-inputnumber id="d-integrantes" [(ngModel)]="currentGroup.integrantes" [min]="0" [showButtons]="true"
+                    styleClass="w-full" />
+            </div>
+            <div class="form-row">
+                <label for="d-tickets">Tickets</label>
+                <p-inputnumber id="d-tickets" [(ngModel)]="currentGroup.tickets" [min]="0" [showButtons]="true"
+                    styleClass="w-full" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label for="d-descripcion">Descripción</label>
+            <textarea id="d-descripcion" pTextarea [(ngModel)]="currentGroup.descripcion"
+                placeholder="Descripción del grupo" rows="3" class="w-full"></textarea>
+        </div>
+    </div>
+
+    <ng-template #footer>
+        <div class="dialog-footer">
+            <p-button label="Cancelar" icon="pi pi-times" severity="secondary" [outlined]="true"
+                (onClick)="displayDialog = false" />
+            <p-button label="Guardar" icon="pi pi-check" (onClick)="saveGroup()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Confirm Dialog -->
+<p-confirmdialog />

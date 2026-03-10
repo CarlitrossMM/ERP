@@ -1,0 +1,58 @@
+<div class="kanban-page">
+    <div class="kanban-header">
+        <h1><i class="pi pi-objects-column"></i> Tablero Kanban</h1>
+        <p-button label="Crear Ticket" icon="pi pi-plus" (onClick)="goCreate()" />
+    </div>
+
+    <div class="filters">
+        <p-button label="Todos" [outlined]="activeFilter !== 'all'" size="small" (onClick)="applyFilter('all')" />
+        <p-button label="Mis tickets" [outlined]="activeFilter !== 'mine'" size="small"
+            (onClick)="applyFilter('mine')" />
+        <p-button label="Sin asignar" [outlined]="activeFilter !== 'unassigned'" size="small"
+            (onClick)="applyFilter('unassigned')" />
+        <p-button label="Prioridad alta" [outlined]="activeFilter !== 'high'" size="small" severity="danger"
+            (onClick)="applyFilter('high')" />
+    </div>
+
+    <div class="kanban-board" cdkDropListGroup>
+        @for (col of columns; track col.status) {
+        <div class="kanban-column">
+            <div class="col-header" [style.border-color]="col.color">
+                <i [class]="col.icon" [style.color]="col.color"></i>
+                <span>{{ col.label }}</span>
+                <span class="col-count">{{ getColumnTickets(col.status).length }}</span>
+            </div>
+            <div class="col-body" cdkDropList [cdkDropListData]="getColumnTickets(col.status)"
+                (cdkDropListDropped)="drop($event, col.status)">
+                @for (ticket of getColumnTickets(col.status); track ticket.id) {
+                <div class="ticket-card" (click)="openTicket(ticket.id)" cdkDrag>
+                    <div class="tc-header">
+                        <span class="tc-id">#{{ ticket.id }}</span>
+                        <p-tag [value]="ticket.priority" [severity]="getPrioritySeverity(ticket.priority)" />
+                    </div>
+                    <h4 class="tc-title">{{ ticket.title }}</h4>
+                    <div class="tc-meta">
+                        <span><i class="pi pi-user"></i> {{ ticket.assignedTo || 'Sin asignar' }}</span>
+                        <span><i class="pi pi-calendar"></i> {{ ticket.dueDate }}</span>
+                    </div>
+                    <div class="tc-actions">
+                        @for (c of columns; track c.status) {
+                        @if (c.status !== col.status) {
+                        <button class="move-btn" (click)="moveTicket(ticket, c.status); $event.stopPropagation()"
+                            [title]="'Mover a ' + c.label">
+                            <i [class]="c.icon" [style.color]="c.color"></i>
+                        </button>
+                        }
+                        }
+                    </div>
+                </div>
+                }
+                @empty {
+                <div class="empty-col"><i class="pi pi-inbox"></i><span>Sin tickets</span></div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+    <div class="llm-tag">Modelo LLM: {{ llmModel }}</div>
+</div>

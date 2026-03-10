@@ -1,0 +1,122 @@
+.home-page {
+    max-width: 900px;
+}
+
+.page-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1b5e20;
+    margin-bottom: 24px;
+}
+
+.home-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.info-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    color: #1b5e20;
+    margin: 0 0 8px;
+}
+
+.group-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2e7d32;
+    margin: 0;
+}
+
+.stat-card {
+    text-align: center;
+}
+
+.stat-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: #1b5e20;
+}
+
+.stat-lbl {
+    font-size: 13px;
+    color: #666;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1b5e20;
+    margin-bottom: 14px;
+}
+
+.tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ticket-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f8fdf8;
+    border-radius: 10px;
+    border: 1px solid #e8f5e9;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tr-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tid {
+    font-weight: 700;
+    color: #4caf50;
+    font-size: 13px;
+}
+
+.ttitle {
+    font-size: 14px;
+    color: #333;
+}
+
+.tr-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tdate {
+    font-size: 12px;
+    color: #888;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.empty {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+}
+
+@media(max-width:700px) {
+    .home-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

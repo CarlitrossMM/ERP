@@ -1,0 +1,106 @@
+<div class="td-page">
+    <p-button label="← Volver" [text]="true" (onClick)="goBack()" class="back-btn" />
+
+    @if (ticket) {
+    <div class="td-grid">
+        <!-- Main content -->
+        <div class="td-main">
+            <p-card>
+                <div class="td-top">
+                    <span class="td-id">#{{ ticket.id }}</span>
+                    <p-tag [value]="ticket.status" [severity]="getSeverity(ticket.status)" />
+                    @if (canEdit) {
+                    <p-button [label]="editing ? 'Guardar' : 'Editar'" [icon]="editing ? 'pi pi-check' : 'pi pi-pencil'"
+                        size="small" [outlined]="!editing" (onClick)="editing ? saveEdit() : editing = true" />
+                    }
+                </div>
+
+                @if (editing) {
+                <div class="edit-form">
+                    <div class="form-row"><label>Título</label><input pInputText [(ngModel)]="ticket.title"
+                            class="w-full" /></div>
+                    <div class="form-row"><label>Descripción</label><textarea pTextarea [(ngModel)]="ticket.description"
+                            rows="4" class="w-full"></textarea></div>
+                    <div class="form-row-2">
+                        <div class="form-row"><label>Prioridad</label><p-select [options]="priorities"
+                                [(ngModel)]="ticket.priority" optionLabel="label" optionValue="value"
+                                styleClass="w-full" /></div>
+                        <div class="form-row"><label>Asignado a</label><input pInputText [(ngModel)]="ticket.assignedTo"
+                                class="w-full" /></div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-row"><label>Fecha creación</label><input pInputText
+                                [(ngModel)]="ticket.createdDate" class="w-full" /></div>
+                        <div class="form-row"><label>Fecha límite</label><input pInputText [(ngModel)]="ticket.dueDate"
+                                class="w-full" /></div>
+                    </div>
+                </div>
+                } @else {
+                <h2 class="td-title">{{ ticket.title }}</h2>
+                <p class="td-desc">{{ ticket.description }}</p>
+                <div class="td-fields">
+                    <div class="td-field"><span class="fl">Prioridad</span><span class="fv">{{ ticket.priority }}</span>
+                    </div>
+                    <div class="td-field"><span class="fl">Asignado a</span><span class="fv">{{ ticket.assignedTo ||
+                            'Sin asignar' }}</span></div>
+                    <div class="td-field"><span class="fl">Creado por</span><span class="fv">{{ ticket.createdBy
+                            }}</span></div>
+                    <div class="td-field"><span class="fl">Fecha creación</span><span class="fv">{{ ticket.createdDate
+                            }}</span></div>
+                    <div class="td-field"><span class="fl">Fecha límite</span><span class="fv">{{ ticket.dueDate
+                            }}</span></div>
+                </div>
+                }
+
+                @if (canChangeStatus) {
+                <div class="status-change">
+                    <label>Cambiar estado:</label>
+                    <div class="status-btns">
+                        @for (s of statusOptions; track s.value) {
+                        <p-button [label]="s.label" size="small" [severity]="getSeverity(s.value)"
+                            [outlined]="ticket.status !== s.value" (onClick)="changeStatus(s.value)" />
+                        }
+                    </div>
+                </div>
+                }
+            </p-card>
+
+            <!-- Comments -->
+            <p-card class="mt-16">
+                <h3 class="section-title"><i class="pi pi-comments"></i> Comentarios</h3>
+                <div class="comments-list">
+                    @for (c of ticket.comments; track c.date + c.user) {
+                    <div class="comment">
+                        <div class="c-header"><strong>{{ c.user }}</strong><span>{{ c.date }}</span></div>
+                        <p>{{ c.text }}</p>
+                    </div>
+                    }
+                    @empty { <p class="empty-msg">Sin comentarios</p> }
+                </div>
+                <div class="add-comment">
+                    <textarea pTextarea [(ngModel)]="newComment" placeholder="Escribe un comentario..." rows="2"
+                        class="w-full"></textarea>
+                    <p-button label="Comentar" icon="pi pi-send" size="small" (onClick)="addComment()"
+                        [disabled]="!newComment.trim()" />
+                </div>
+            </p-card>
+        </div>
+
+        <!-- Sidebar: History -->
+        <div class="td-sidebar">
+            <p-card>
+                <h3 class="section-title"><i class="pi pi-history"></i> Historial</h3>
+                <div class="history-list">
+                    @for (h of ticket.history; track h.date + h.action) {
+                    <div class="history-item">
+                        <div class="h-dot"></div>
+                        <div class="h-info"><span class="h-action">{{ h.action }}</span><span class="h-meta">{{ h.user
+                                }} · {{ h.date }}</span></div>
+                    </div>
+                    }
+                </div>
+            </p-card>
+        </div>
+    </div>
+    }
+</div>

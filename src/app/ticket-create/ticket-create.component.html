@@ -1,0 +1,30 @@
+<div class="tc-page">
+    <h1 class="page-title"><i class="pi pi-plus-circle"></i> Crear Ticket</h1>
+    <p-card>
+        <div class="tc-form">
+            <div class="form-row"><label>Título <span class="req">*</span></label><input pInputText [(ngModel)]="title"
+                    placeholder="Título del ticket" class="w-full" /></div>
+            <div class="form-row"><label>Descripción</label><textarea pTextarea [(ngModel)]="description"
+                    placeholder="Describe el ticket..." rows="4" class="w-full"></textarea></div>
+            <div class="form-row-2">
+                <div class="form-row"><label>Estado inicial</label><p-select [options]="statusOptions"
+                        [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" styleClass="w-full" />
+                </div>
+                <div class="form-row"><label>Prioridad</label><p-select [options]="priorities"
+                        [(ngModel)]="selectedPriority" optionLabel="label" optionValue="value" styleClass="w-full" />
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-row"><label>Asignado a (opcional)</label><input pInputText [(ngModel)]="assignedTo"
+                        placeholder="Nombre del usuario" class="w-full" /></div>
+                <div class="form-row"><label>Fecha límite</label><input pInputText [(ngModel)]="dueDate"
+                        placeholder="YYYY-MM-DD" class="w-full" /></div>
+            </div>
+            <div class="tc-actions">
+                <p-button label="Cancelar" icon="pi pi-times" severity="secondary" [outlined]="true"
+                    (onClick)="cancel()" />
+                <p-button label="Crear Ticket" icon="pi pi-check" (onClick)="create()" />
+            </div>
+        </div>
+    </p-card>
+</div>

@@ -150,6 +150,41 @@
     padding: 20px;
 }
 
+.mb-16 {
+    margin-bottom: 16px;
+}
+
+.top-groups-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.top-group-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8fdf8;
+    border-radius: 10px;
+    border: 1px solid #e8f5e9;
+}
+
+.tg-name {
+    font-weight: 600;
+    color: #1b5e20;
+    font-size: 14px;
+}
+
+.tg-count {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .llm-tag {
     margin-top: 24px;
     color: var(--erp-bg, #f0f7f0);

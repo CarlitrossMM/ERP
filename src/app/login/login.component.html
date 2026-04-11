@@ -7,9 +7,9 @@
     </div>
     <div class="login-form">
       <div class="field">
-        <label for="username">Usuario o Email</label>
-        <div class="input-wrapper"><i class="pi pi-user input-icon"></i>
-          <input id="username" type="text" pInputText [(ngModel)]="username" placeholder="usuario o correo"
+        <label for="username">Email</label>
+        <div class="input-wrapper"><i class="pi pi-envelope input-icon"></i>
+          <input id="username" type="text" pInputText [(ngModel)]="username" placeholder="correo@ejemplo.com"
             class="w-full" (keyup.enter)="onLogin()" />
         </div>
       </div>
@@ -18,14 +18,11 @@
         <p-password id="password" [(ngModel)]="password" placeholder="Tu contraseña" [toggleMask]="true"
           [feedback]="false" styleClass="w-full" inputStyleClass="w-full" (keyup.enter)="onLogin()" />
       </div>
-      <p-button label="Entrar" icon="pi pi-sign-in" styleClass="w-full" size="large" (onClick)="onLogin()" />
+      <p-button label="Entrar" icon="pi pi-sign-in" styleClass="w-full" size="large" (onClick)="onLogin()"
+        [loading]="loading" [disabled]="loading" />
     </div>
     <div class="login-footer">
       <p>¿No tienes cuenta? <a routerLink="/register" class="link">Regístrate aquí</a></p>
-      <div class="credentials-hint">
-        <small><strong>superAdmin</strong> / Admin&#64;1234 — Acceso completo</small><br>
-        <small><strong>userNormal</strong> / User&#64;12345 — Acceso limitado</small>
-      </div>
     </div>
   </p-card>
 </div>

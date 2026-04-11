@@ -1,0 +1,206 @@
+.gv-page {
+    max-width: 1100px;
+}
+
+.gv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.gv-info h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1b5e20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px 0;
+}
+
+.gv-desc {
+    color: #666;
+    font-size: 14px;
+    margin: 0;
+}
+
+.gv-members {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    background: #f8fdf8;
+    border-radius: 10px;
+    border: 1px solid #e8f5e9;
+}
+
+.members-label {
+    font-weight: 600;
+    color: #1b5e20;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.member-chip {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.view-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.clickable-row {
+    cursor: pointer;
+}
+
+.clickable-row:hover {
+    background: #f8fdf8 !important;
+}
+
+/* Kanban styles */
+.filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kanban-column {
+    background: #f5f5f5;
+    border-radius: 12px;
+    min-height: 300px;
+}
+
+.col-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 3px solid;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.col-count {
+    margin-left: auto;
+    background: rgba(0, 0, 0, .08);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.col-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 200px;
+}
+
+.ticket-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    cursor: pointer;
+    border: 1px solid #e8f5e9;
+    transition: transform .15s;
+}
+
+.ticket-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, .12);
+}
+
+.tc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.tc-id {
+    font-weight: 700;
+    color: #2e7d32;
+    font-size: 13px;
+}
+
+.tc-title {
+    font-size: 14px;
+    margin: 0 0 8px 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.tc-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #888;
+}
+
+.tc-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.move-btn {
+    background: none;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.move-btn:hover {
+    background: #e8f5e9;
+}
+
+.empty-col {
+    text-align: center;
+    color: #bbb;
+    padding: 30px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+/* CDK drag styles */
+.cdk-drag-preview {
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .2);
+    border-radius: 10px;
+}
+
+.cdk-drag-placeholder {
+    opacity: 0.3;
+}
+
+.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}

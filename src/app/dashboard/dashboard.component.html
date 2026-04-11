@@ -1,10 +1,70 @@
 <div class="dash-page">
     <div class="dash-welcome" style="margin-bottom: 20px;">
-        <h2 style="font-size: 20px; color: #333; margin: 0;">Bienvenido, {{ auth.user?.fullName }}</h2>
+        <h2 style="font-size: 22px; color: #2e7d32; margin: 0;">
+            <i class="pi pi-user" style="margin-right: 8px;"></i>Bienvenido, {{ auth.user?.full_name }}
+        </h2>
     </div>
+
+    <!-- ===== ADMIN DASHBOARD ===== -->
+    @if (isAdmin) {
     <div class="dash-header">
-        <h1><i class="pi pi-chart-bar"></i> Dashboard — {{ groupName }}</h1>
-        <p-button label="Crear Ticket" icon="pi pi-plus" (onClick)="goToCreate()" />
+        <h1><i class="pi pi-shield"></i> Panel de Administración</h1>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card total"><span class="stat-num">{{ adminStats.totalGroups }}</span><span class="stat-lbl"><i
+                    class="pi pi-th-large"></i> Grupos</span></div>
+        <div class="stat-card pending"><span class="stat-num">{{ adminStats.totalUsers }}</span><span
+                class="stat-lbl"><i class="pi pi-users"></i> Usuarios</span></div>
+        <div class="stat-card progress"><span class="stat-num">{{ adminStats.totalTickets }}</span><span
+                class="stat-lbl"><i class="pi pi-ticket"></i> Tickets</span></div>
+    </div>
+
+    <p-card class="mb-16">
+        <h3 class="section-title"><i class="pi pi-chart-bar"></i> Tickets por Estado</h3>
+        <div class="stats-grid">
+            <div class="stat-card pending"><span class="stat-num">{{ stats.pending }}</span><span
+                    class="stat-lbl">Pendientes</span></div>
+            <div class="stat-card progress"><span class="stat-num">{{ stats.inProgress }}</span><span
+                    class="stat-lbl">En progreso</span></div>
+            <div class="stat-card review"><span class="stat-num">{{ stats.review }}</span><span
+                    class="stat-lbl">Revisión</span></div>
+            <div class="stat-card done"><span class="stat-num">{{ stats.done }}</span><span
+                    class="stat-lbl">Hechos</span></div>
+            <div class="stat-card blocked"><span class="stat-num">{{ stats.blocked }}</span><span
+                    class="stat-lbl">Bloqueados</span></div>
+        </div>
+    </p-card>
+
+    <p-card class="mb-16">
+        <h3 class="section-title"><i class="pi pi-star"></i> Grupos Más Activos</h3>
+        <div class="top-groups-list">
+            @for (g of topGroups; track g.name) {
+            <div class="top-group-item">
+                <span class="tg-name">{{ g.name }}</span>
+                <span class="tg-count">{{ g.ticketCount }} tickets</span>
+            </div>
+            }
+            @empty {
+            <p class="empty">No hay grupos registrados</p>
+            }
+        </div>
+    </p-card>
+
+    <div class="dash-actions">
+        <p-button label="Gestión de Grupos" icon="pi pi-cog" severity="secondary" [outlined]="true"
+            (onClick)="goToGroupManage()" />
+        <p-button label="Gestión de Usuarios" icon="pi pi-users" severity="secondary" [outlined]="true"
+            (onClick)="goToUserManage()" />
+    </div>
+    }
+
+    <!-- ===== NORMAL USER DASHBOARD ===== -->
+    @if (!isAdmin) {
+    <div class="dash-header">
+        <h1><i class="pi pi-chart-bar"></i> Dashboard — Mis Grupos</h1>
+        <p style="color: #666; font-size: 13px; margin: 0;">Selecciona un grupo desde el menú lateral para ver sus
+            tickets</p>
     </div>
 
     <div class="stats-grid">
@@ -49,6 +109,6 @@
             }
         </div>
     </p-card>
+    }
 
-    <div class="llm-tag">Modelo LLM: {{ llmModel }}</div>
 </div>

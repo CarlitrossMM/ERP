@@ -11,8 +11,10 @@ import { AuthService } from '../../services/auth.service';
     styleUrl: './sidebar.component.css'
 })
 export class SidebarComponent {
-    constructor(public auth: AuthService, private router: Router) {
-        console.log('%c📌 Sidebar cargado', 'color: #4CAF50; font-weight: bold;');
+    constructor(public auth: AuthService, private router: Router) { }
+
+    get userGroups() {
+        return this.auth.user?.groups ?? [];
     }
 
     logout(): void {

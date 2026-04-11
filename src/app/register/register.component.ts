@@ -8,6 +8,7 @@ import { Password } from 'primeng/password';
 import { Button } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { DatePicker } from 'primeng/datepicker';
+import { AuthService } from '../services/auth.service';
 
 
 @Component({
@@ -30,13 +31,14 @@ import { DatePicker } from 'primeng/datepicker';
 export class RegisterComponent {
   registerForm: FormGroup;
   maxDate: Date;
+  loading = false;
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private auth: AuthService
   ) {
-    // Max date = 18 years ago
     this.maxDate = new Date();
     this.maxDate.setFullYear(this.maxDate.getFullYear() - 18);
 
@@ -50,8 +52,6 @@ export class RegisterComponent {
       birthDate: [null, [Validators.required, this.ageValidator]],
       phone: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]]
     }, { validators: this.passwordMatchValidator });
-
-    console.log('%c📝 Register Page cargada', 'color: #4CAF50; font-weight: bold; font-size: 14px;');
   }
 
   noWhitespace(control: AbstractControl): ValidationErrors | null {
@@ -63,7 +63,6 @@ export class RegisterComponent {
   onlyLetters(control: AbstractControl): ValidationErrors | null {
     const value = control.value;
     if (!value) return null;
-    // Allows letters (including accented), spaces, hyphens, and apostrophes
     const valid = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'\-]+$/.test(value.trim());
     return valid ? null : { invalidChars: true };
   }
@@ -95,7 +94,7 @@ export class RegisterComponent {
     return password === confirmPassword ? null : { passwordMismatch: true };
   }
 
-  onRegister(): void {
+  async onRegister(): Promise<void> {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       this.messageService.add({
@@ -104,22 +103,46 @@ export class RegisterComponent {
         detail: 'Revisa los campos marcados en rojo',
         life: 4000
       });
-      console.log('%c⚠️ Formulario de registro inválido', 'color: #FF9800; font-weight: bold;');
-      console.table(this.registerForm.errors);
       return;
     }
 
-    console.log('%c✅ Registro exitoso', 'color: #4CAF50; font-weight: bold; font-size: 14px;');
-    console.log('%cDatos del registro:', 'color: #2E7D32; font-weight: bold;');
-    console.table(this.registerForm.value);
+    this.loading = true;
+    const v = this.registerForm.value;
+    const birthDate = v.birthDate instanceof Date
+      ? v.birthDate.toISOString().split('T')[0]
+      : (v.birthDate || '');
 
-    this.messageService.add({
-      severity: 'success',
-      summary: '¡Registro exitoso!',
-      detail: 'Tu cuenta ha sido creada correctamente',
-      life: 3000
-    });
+    try {
+      const result = await this.auth.register({
+        username: v.username,
+        email: v.email,
+        password: v.password,
+        full_name: v.fullName,
+        address: v.address,
+        phone: v.phone,
+        birth_date: birthDate
+      });
 
-    setTimeout(() => this.router.navigate(['/login']), 2000);
+      if (result.success) {
+        this.messageService.add({
+          severity: 'success',
+          summary: '¡Registro exitoso!',
+          detail: 'Tu cuenta ha sido creada correctamente',
+          life: 3000
+        });
+        setTimeout(() => this.router.navigate(['/login']), 2000);
+      } else {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: result.error || 'No se pudo crear la cuenta',
+          life: 4000
+        });
+      }
+    } catch {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error de conexión', life: 4000 });
+    } finally {
+      this.loading = false;
+    }
   }
 }

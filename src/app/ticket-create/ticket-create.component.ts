@@ -44,10 +44,10 @@ export class TicketCreateComponent implements OnInit {
         const ticket = this.ticketService.addTicket({
             title: this.title.trim(), description: this.description.trim(),
             status: this.selectedStatus as any, assignedTo: this.assignedTo, assignedToId: 0,
-            createdBy: user?.fullName ?? '', createdById: user?.id ?? 0,
+            createdBy: user?.full_name ?? '', createdById: user?.id ?? 0,
             priority: this.selectedPriority, priorityLabel: this.priorities.find(p => p.value === this.selectedPriority)?.label ?? '',
             createdDate: today, dueDate: this.dueDate || today, groupId: gid,
-            comments: [], history: [{ action: 'Ticket creado', user: user?.fullName ?? '', date: today }]
+            comments: [], history: [{ action: 'Ticket creado', user: user?.full_name ?? '', date: today }]
         });
         this.msg.add({ severity: 'success', summary: '¡Creado!', detail: `Ticket #${ticket.id} creado`, life: 2000 });
         setTimeout(() => this.router.navigate(['/ticket', ticket.id]), 1000);

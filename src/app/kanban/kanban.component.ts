@@ -59,7 +59,7 @@ export class KanbanComponent implements OnInit {
         const t = this.allTickets.find(x => x.id === ticket.id);
         if (t) {
             t.status = newStatus;
-            t.history.push({ action: `Estado → ${newStatus}`, user: this.auth.user?.fullName ?? '', date: new Date().toISOString().split('T')[0] });
+            t.history.push({ action: `Estado → ${newStatus}`, user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
             this.ticketService.updateTicket(t);
             this.applyFilter(this.activeFilter);
         }

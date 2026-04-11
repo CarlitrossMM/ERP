@@ -42,7 +42,7 @@ export class TicketDetailComponent implements OnInit {
     }
 
     saveEdit(): void {
-        this.ticket.history.push({ action: 'Ticket editado', user: this.auth.user?.fullName ?? '', date: new Date().toISOString().split('T')[0] });
+        this.ticket.history.push({ action: 'Ticket editado', user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
         this.ticketService.updateTicket(this.ticket);
         this.editing = false;
         this.msg.add({ severity: 'success', summary: 'Guardado', detail: 'Ticket actualizado', life: 2000 });
@@ -50,8 +50,8 @@ export class TicketDetailComponent implements OnInit {
 
     addComment(): void {
         if (!this.newComment.trim()) return;
-        this.ticket.comments.push({ user: this.auth.user?.fullName ?? '', text: this.newComment.trim(), date: new Date().toISOString().split('T')[0] });
-        this.ticket.history.push({ action: 'Comentario agregado', user: this.auth.user?.fullName ?? '', date: new Date().toISOString().split('T')[0] });
+        this.ticket.comments.push({ user: this.auth.user?.full_name ?? '', text: this.newComment.trim(), date: new Date().toISOString().split('T')[0] });
+        this.ticket.history.push({ action: 'Comentario agregado', user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
         this.ticketService.updateTicket(this.ticket);
         this.newComment = '';
         this.msg.add({ severity: 'info', summary: 'Comentario', detail: 'Comentario agregado', life: 2000 });
@@ -60,7 +60,7 @@ export class TicketDetailComponent implements OnInit {
     changeStatus(newStatus: string): void {
         const oldStatus = this.ticket.status;
         this.ticket.status = newStatus as Ticket['status'];
-        this.ticket.history.push({ action: `Estado: ${oldStatus} → ${newStatus}`, user: this.auth.user?.fullName ?? '', date: new Date().toISOString().split('T')[0] });
+        this.ticket.history.push({ action: `Estado: ${oldStatus} → ${newStatus}`, user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
         this.ticketService.updateTicket(this.ticket);
         this.msg.add({ severity: 'success', summary: 'Estado', detail: `Cambiado a ${newStatus}`, life: 2000 });
     }

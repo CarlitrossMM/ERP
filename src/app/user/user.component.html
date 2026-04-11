@@ -1,12 +1,22 @@
 <div class="profile-page">
-    <h1 class="page-title"><i class="pi pi-user"></i> Mi Perfil</h1>
+    <div class="profile-header-row">
+        <h1 class="page-title"><i class="pi pi-user"></i> Mi Perfil</h1>
+        <div class="profile-actions">
+            @if (!editing) {
+            <p-button label="Editar Perfil" icon="pi pi-pencil" [outlined]="true" size="small"
+                (onClick)="startEdit()" />
+            }
+            <p-button label="Cambiar Contraseña" icon="pi pi-lock" [outlined]="true" size="small" severity="secondary"
+                (onClick)="openPasswordDialog()" />
+        </div>
+    </div>
     <div class="profile-grid">
         <p-card>
             <div class="profile-content">
                 <div class="profile-avatar"><i class="pi pi-user"></i></div>
-                <h2 class="profile-name">{{ userData.fullName }}</h2>
-                <span class="profile-role">{{ userData.role === 'superAdmin' ? 'Super Administrador' : 'Usuario'
-                    }}</span>
+                <h2 class="profile-name">{{ userData.full_name }}</h2>
+
+                @if (!editing) {
                 <div class="profile-details">
                     <div class="detail-row">
                         <div class="detail-icon"><i class="pi pi-user"></i></div>
@@ -26,7 +36,7 @@
                     <div class="detail-row">
                         <div class="detail-icon"><i class="pi pi-calendar"></i></div>
                         <div class="detail-info"><span class="dl">Fecha de Nacimiento</span><span class="dv">{{
-                                userData.birthDate }}</span></div>
+                                userData.birth_date }}</span></div>
                     </div>
                     <div class="detail-row">
                         <div class="detail-icon"><i class="pi pi-phone"></i></div>
@@ -34,6 +44,22 @@
                                 }}</span></div>
                     </div>
                 </div>
+                }
+
+                @if (editing) {
+                <div class="edit-form">
+                    <div class="edit-row"><label>Nombre Completo</label><input pInputText
+                            [(ngModel)]="editData.full_name" class="w-full" /></div>
+                    <div class="edit-row"><label>Dirección</label><input pInputText [(ngModel)]="editData.address"
+                            class="w-full" /></div>
+                    <div class="edit-row"><label>Teléfono</label><input pInputText [(ngModel)]="editData.phone"
+                            class="w-full" /></div>
+                    <div class="edit-actions">
+                        <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="cancelEdit()" />
+                        <p-button label="Guardar" icon="pi pi-check" (onClick)="saveProfile()" [loading]="saving" />
+                    </div>
+                </div>
+                }
             </div>
         </p-card>
         <div class="profile-sidebar">
@@ -64,3 +90,20 @@
         </div>
     </div>
 </div>
+
+<p-dialog [(visible)]="showPasswordDialog" header="Cambiar Contraseña" [modal]="true" [style]="{width:'400px'}">
+    <div class="dialog-form">
+        <div class="form-row"><label>Nueva Contraseña</label>
+            <p-password [(ngModel)]="newPassword" [toggleMask]="true" [feedback]="true" styleClass="w-full"
+                inputStyleClass="w-full" placeholder="Mínimo 10 caracteres" />
+        </div>
+        <div class="form-row"><label>Confirmar Contraseña</label>
+            <p-password [(ngModel)]="confirmPassword" [toggleMask]="true" [feedback]="false" styleClass="w-full"
+                inputStyleClass="w-full" placeholder="Repite la contraseña" />
+        </div>
+    </div>
+    <ng-template #footer>
+        <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="showPasswordDialog = false" />
+        <p-button label="Guardar" icon="pi pi-check" (onClick)="changePassword()" [loading]="saving" />
+    </ng-template>
+</p-dialog>

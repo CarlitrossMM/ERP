@@ -36,6 +36,27 @@ export class GroupService {
     getGroups(): GroupData[] { return this.groups.map(g => ({ ...g, members: [...g.members] })); }
     getGroupById(id: number): GroupData | undefined { const g = this.groups.find(g => g.id === id); return g ? { ...g, members: [...g.members] } : undefined; }
     getUserGroups(userId: number): GroupData[] { return this.groups.filter(g => g.members.some(m => m.id === userId)).map(g => ({ ...g, members: [...g.members] })); }
+    getTotalGroups(): number { return this.groups.length; }
+
+    addGroup(name: string, description: string): GroupData {
+        const newId = Math.max(...this.groups.map(g => g.id), 0) + 1;
+        const icons = ['pi pi-folder', 'pi pi-briefcase', 'pi pi-star', 'pi pi-bolt', 'pi pi-flag'];
+        const newGroup: GroupData = {
+            id: newId,
+            name,
+            description,
+            icon: icons[newId % icons.length],
+            members: []
+        };
+        this.groups = [...this.groups, newGroup];
+        console.log(`%c📁 Grupo creado: ${name}`, 'color: #4CAF50; font-weight: bold;');
+        return newGroup;
+    }
+
+    deleteGroup(groupId: number): void {
+        this.groups = this.groups.filter(g => g.id !== groupId);
+        console.log(`%c🗑️ Grupo eliminado: #${groupId}`, 'color: #f44336; font-weight: bold;');
+    }
 
     updateGroup(group: GroupData): void {
         const idx = this.groups.findIndex(g => g.id === group.id);

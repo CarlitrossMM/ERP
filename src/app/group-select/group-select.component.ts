@@ -2,32 +2,37 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Card } from 'primeng/card';
+import { Button } from 'primeng/button';
+import { Tag } from 'primeng/tag';
+import { TableModule } from 'primeng/table';
 import { AuthService } from '../services/auth.service';
-import { GroupService, GroupData } from '../services/group.service';
 import { TicketService } from '../services/ticket.service';
 
 @Component({
     selector: 'app-group-select',
     standalone: true,
-    imports: [CommonModule, Card],
+    imports: [CommonModule, Card, Button, Tag, TableModule],
     templateUrl: './group-select.component.html',
     styleUrl: './group-select.component.css'
 })
 export class GroupSelectComponent implements OnInit {
-    groups: (GroupData & { ticketCount: number })[] = [];
-    llmModel = 'GPT-4o Turbo';
+    groups: { id: number; name: string; description: string; ticketCount: number }[] = [];
 
-    constructor(private auth: AuthService, private groupService: GroupService, private ticketService: TicketService, private router: Router) { }
+    constructor(
+        public auth: AuthService,
+        private ticketService: TicketService,
+        private router: Router
+    ) { }
 
     ngOnInit(): void {
         if (!this.auth.user) { this.router.navigate(['/login']); return; }
-        const userGroups = this.groupService.getUserGroups(this.auth.user.id);
-        this.groups = userGroups.map(g => ({ ...g, ticketCount: this.ticketService.getTicketsByGroup(g.id).length }));
-        console.log('%c📂 Group Select cargado', 'color: #4CAF50; font-weight: bold;');
+        this.groups = (this.auth.user.groups || []).map(g => ({
+            ...g,
+            ticketCount: this.ticketService.getTicketsByGroup(g.id).length
+        }));
     }
 
-    selectGroup(group: GroupData): void {
-        this.auth.selectGroup(group.id);
-        this.router.navigate(['/dashboard']);
+    viewGroup(groupId: number): void {
+        this.router.navigate(['/group', groupId]);
     }
 }

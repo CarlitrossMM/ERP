@@ -23,7 +23,7 @@ export class HomeComponent implements OnInit {
 
     ngOnInit(): void {
         if (!this.auth.user) { this.router.navigate(['/login']); return; }
-        this.fullName = this.auth.user.fullName;
+        this.fullName = this.auth.user.full_name;
         const userTickets = this.ticketService.getTicketsByUser(this.auth.user.id);
         this.myTickets = userTickets;
         this.stats.open = userTickets.filter(t => t.status === 'Pendiente').length;

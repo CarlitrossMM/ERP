@@ -4,14 +4,14 @@
         <p-button label="Nuevo Usuario" icon="pi pi-plus" (onClick)="openNew()" />
     </div>
     <p-card>
-        <p-table [value]="users" [rowHover]="true">
+        <p-table [value]="users" [rowHover]="true" [loading]="loading">
             <ng-template #header>
                 <tr>
                     <th>Usuario</th>
                     <th>Email</th>
                     <th>Nombre</th>
-                    <th>Rol</th>
                     <th>Permisos</th>
+                    <th>Grupos</th>
                     <th>Acciones</th>
                 </tr>
             </ng-template>
@@ -19,9 +19,9 @@
                 <tr>
                     <td><strong>{{ u.username }}</strong></td>
                     <td>{{ u.email }}</td>
-                    <td>{{ u.fullName }}</td>
-                    <td><p-tag [value]="u.role" [severity]="u.role === 'superAdmin' ? 'danger' : 'info'" /></td>
+                    <td>{{ u.full_name }}</td>
                     <td><span class="perm-count">{{ u.permissions.length }} permisos</span></td>
+                    <td><span class="perm-count">{{ u.groups.length }} grupos</span></td>
                     <td>
                         <div class="action-btns">
                             <p-button icon="pi pi-pencil" [rounded]="true" severity="info" size="small"
@@ -36,21 +36,38 @@
     </p-card>
 </div>
 
-<p-dialog [(visible)]="displayDialog" [header]="dialogTitle" [modal]="true" [style]="{width:'550px'}">
+<p-dialog [(visible)]="displayDialog" [header]="dialogTitle" [modal]="true" [style]="{width:'600px'}">
     <div class="dialog-form">
-        <div class="form-row"><label>Usuario</label><input pInputText [(ngModel)]="currentUser.username"
+        <div class="form-row"><label>Usuario *</label><input pInputText [(ngModel)]="currentUser.username"
                 class="w-full" /></div>
-        <div class="form-row"><label>Email</label><input pInputText [(ngModel)]="currentUser.email" class="w-full" />
+        <div class="form-row"><label>Email *</label><input pInputText [(ngModel)]="currentUser.email" class="w-full" />
         </div>
-        <div class="form-row"><label>Nombre Completo</label><input pInputText [(ngModel)]="currentUser.fullName"
+        @if (isNew) {
+        <div class="form-row"><label>Contraseña *</label><p-password [(ngModel)]="currentUser.password"
+                [feedback]="false" [toggleMask]="true" styleClass="w-full" /></div>
+        }
+        <div class="form-row"><label>Nombre Completo</label><input pInputText [(ngModel)]="currentUser.full_name"
                 class="w-full" /></div>
+
+        <div class="form-row">
+            <label>Grupos Asignados</label>
+            <div class="perms-grid">
+                @for (g of allGroups; track g.id) {
+                <label class="perm-item">
+                    <p-checkbox [binary]="true" [ngModel]="hasGroup(g.id)" (onChange)="toggleGroup(g.id)" />
+                    <span>{{ g.name }}</span>
+                </label>
+                }
+            </div>
+        </div>
+
         <div class="form-row">
             <label>Permisos</label>
             <div class="perms-grid">
-                @for (p of allPermissions; track p) {
+                @for (p of allPermissions; track p.id) {
                 <label class="perm-item">
-                    <p-checkbox [binary]="true" [ngModel]="hasPermission(p)" (onChange)="togglePermission(p)" />
-                    <span>{{ p }}</span>
+                    <p-checkbox [binary]="true" [ngModel]="hasPerm(p.name)" (onChange)="togglePermission(p.name)" />
+                    <span>{{ p.name }}</span>
                 </label>
                 }
             </div>
@@ -58,7 +75,7 @@
     </div>
     <ng-template #footer>
         <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="displayDialog = false" />
-        <p-button label="Guardar" icon="pi pi-check" (onClick)="saveUser()" />
+        <p-button label="Guardar" icon="pi pi-check" (onClick)="saveUser()" [loading]="loading" />
     </ng-template>
 </p-dialog>
 <p-confirmdialog />

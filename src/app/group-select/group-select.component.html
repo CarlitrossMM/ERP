@@ -1,22 +1,45 @@
-<div class="gs-container">
+<div class="gs-page">
     <div class="gs-header">
-        <h1><i class="pi pi-th-large"></i> Selecciona un Grupo</h1>
-        <p>Elige el grupo en el que deseas trabajar</p>
+        <h1><i class="pi pi-th-large"></i> Mis Grupos</h1>
+        <p class="gs-subtitle">Grupos en los que participas. Haz clic en <i class="pi pi-eye"></i> para ver los detalles
+            y tickets.</p>
     </div>
-    <div class="gs-grid">
-        @for (group of groups; track group.id) {
-        <p-card class="gs-card" (click)="selectGroup(group)">
-            <div class="gs-card-content">
-                <div class="gs-icon-wrap"><i [class]="group.icon"></i></div>
-                <h3>{{ group.name }}</h3>
-                <p>{{ group.description }}</p>
-                <div class="gs-meta">
-                    <span><i class="pi pi-users"></i> {{ group.members.length }} miembros</span>
-                    <span><i class="pi pi-ticket"></i> {{ group.ticketCount }} tickets</span>
-                </div>
-            </div>
-        </p-card>
-        }
-    </div>
-    <div class="llm-tag">Modelo LLM: {{ llmModel }}</div>
+
+    <p-card>
+        <p-table [value]="groups" [rowHover]="true" styleClass="p-datatable-sm">
+            <ng-template #header>
+                <tr>
+                    <th>Grupo</th>
+                    <th>Descripción</th>
+                    <th>Miembros</th>
+                    <th>Tickets</th>
+                    <th>Detalles</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-g>
+                <tr>
+                    <td>
+                        <div class="group-name-cell">
+                            <div class="group-icon-wrap"><i class="pi pi-folder"></i></div>
+                            <strong>{{ g.name }}</strong>
+                        </div>
+                    </td>
+                    <td>{{ g.description }}</td>
+                    <td><p-tag [value]="g.members.length + ' miembros'" severity="info" /></td>
+                    <td><p-tag [value]="g.ticketCount + ' tickets'" severity="success" /></td>
+                    <td>
+                        <p-button icon="pi pi-eye" [rounded]="true" size="small" [outlined]="true"
+                            pTooltip="Ver detalles del grupo" (onClick)="viewGroup(g.id)" />
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="5" style="text-align:center; padding:24px; color:#999;">
+                        No perteneces a ningún grupo aún.
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
 </div>

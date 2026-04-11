@@ -6,20 +6,21 @@
                 </div>
 
                 <div class="menu-section">
-                        @if (auth.hasPermission('group:view')) {
-                        <a routerLink="/groups" routerLinkActive="active" class="menu-item"><i
-                                        class="pi pi-th-large"></i><span>Seleccionar Grupo</span></a>
-                        }
                         @if (auth.hasPermission('dashboard:view')) {
                         <a routerLink="/dashboard" routerLinkActive="active" class="menu-item"><i
                                         class="pi pi-chart-bar"></i><span>Dashboard</span></a>
                         }
-                        @if (auth.hasPermission('kanban:view')) {
-                        <a routerLink="/kanban" routerLinkActive="active" class="menu-item"><i
-                                        class="pi pi-objects-column"></i><span>Kanban</span></a>
-                        }
                 </div>
 
+                <!-- Grupos — single entry for normal users -->
+                @if (auth.hasAnyPermission(['tickets:view', 'kanban:view'])) {
+                <div class="menu-section">
+                        <a routerLink="/groups" routerLinkActive="active" class="menu-item"><i
+                                        class="pi pi-th-large"></i><span>Grupos</span></a>
+                </div>
+                }
+
+                <!-- Admin section -->
                 @if (auth.hasAnyPermission(['group:add', 'group:edit', 'group:delete'])) {
                 <div class="menu-section">
                         <div class="section-label">Admin</div>

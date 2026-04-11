@@ -19,26 +19,29 @@ import { AuthService } from '../services/auth.service';
 export class LoginComponent {
   username = '';
   password = '';
+  loading = false;
 
-  constructor(private auth: AuthService, private router: Router, private msg: MessageService) {
-    console.log('%c🔐 Login Page cargada', 'color: #4CAF50; font-weight: bold;');
-  }
+  constructor(private auth: AuthService, private router: Router, private msg: MessageService) { }
 
-  onLogin(): void {
+  async onLogin(): Promise<void> {
     if (!this.username || !this.password) {
       this.msg.add({ severity: 'warn', summary: 'Atención', detail: 'Completa todos los campos', life: 3000 });
       return;
     }
-    const user = this.auth.login(this.username, this.password);
-    if (user) {
-      this.msg.add({ severity: 'success', summary: '¡Bienvenido!', detail: `Hola, ${user.fullName}`, life: 2000 });
-      if (this.auth.hasPermission('dashboard:view')) {
+
+    this.loading = true;
+    try {
+      const user = await this.auth.login(this.username, this.password);
+      if (user) {
+        this.msg.add({ severity: 'success', summary: '¡Bienvenido!', detail: `Hola, ${user.full_name}`, life: 2000 });
         setTimeout(() => this.router.navigate(['/dashboard']), 800);
       } else {
-        setTimeout(() => this.router.navigate(['/groups']), 800);
+        this.msg.add({ severity: 'error', summary: 'Error', detail: 'Credenciales incorrectas', life: 4000 });
       }
-    } else {
-      this.msg.add({ severity: 'error', summary: 'Error', detail: 'Credenciales incorrectas', life: 4000 });
+    } catch (e) {
+      this.msg.add({ severity: 'error', summary: 'Error', detail: 'Error de conexión', life: 4000 });
+    } finally {
+      this.loading = false;
     }
   }
 }

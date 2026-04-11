@@ -13,25 +13,27 @@ import { TicketCreateComponent } from './ticket-create/ticket-create.component';
 import { UserComponent } from './user/user.component';
 import { GroupManagementComponent } from './group-management/group-management.component';
 import { UserManagementComponent } from './user-management/user-management.component';
+import { GroupViewComponent } from './group-view/group-view.component';
+import { authGuard, permissionGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'groups', component: GroupSelectComponent },
   {
     path: '',
     component: MainLayoutComponent,
+    canActivate: [authGuard],
     children: [
-      // { path: 'home', component: HomeComponent },
       { path: 'dashboard', component: DashboardComponent },
-      { path: 'kanban', component: KanbanComponent },
+      { path: 'groups', component: GroupSelectComponent },
+      { path: 'group/:id', component: GroupViewComponent },
       { path: 'tickets', component: TicketListComponent },
       { path: 'ticket-create', component: TicketCreateComponent },
       { path: 'ticket/:id', component: TicketDetailComponent },
       { path: 'profile', component: UserComponent },
-      { path: 'group-manage', component: GroupManagementComponent },
-      { path: 'user-manage', component: UserManagementComponent },
+      { path: 'group-manage', component: GroupManagementComponent, canActivate: [permissionGuard('group:add', 'group:edit', 'group:delete')] },
+      { path: 'user-manage', component: UserManagementComponent, canActivate: [permissionGuard('users:view', 'users:create')] },
     ]
   }
 ];

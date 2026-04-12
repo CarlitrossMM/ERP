@@ -39,10 +39,10 @@ export class UserComponent implements OnInit {
         private msg: MessageService
     ) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         if (!this.auth.user) { this.router.navigate(['/login']); return; }
         this.userData = { ...this.auth.user };
-        this.myTickets = this.ticketService.getTicketsByUser(this.auth.user.id);
+        this.myTickets = await this.ticketService.getTicketsByUser(this.auth.user.id);
         this.stats.open = this.myTickets.filter(t => t.status === 'Pendiente').length;
         this.stats.inProgress = this.myTickets.filter(t => t.status === 'En progreso').length;
         this.stats.done = this.myTickets.filter(t => t.status === 'Hecho').length;

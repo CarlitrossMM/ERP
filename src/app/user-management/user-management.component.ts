@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,12 +7,12 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { Dialog } from 'primeng/dialog';
-import { Tag } from 'primeng/tag';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Checkbox } from 'primeng/checkbox';
 import { Password } from 'primeng/password';
 import { AuthService, AppUser } from '../services/auth.service';
+
 
 @Component({
     selector: 'app-user-management',
@@ -29,18 +29,19 @@ export class UserManagementComponent implements OnInit {
     isNew = false;
     loading = false;
     currentUser: any = {};
-    allPermissions: { id: number; name: string }[] = [];
-    allGroups: { id: number; name: string; description: string }[] = [];
+    allPermissions: { id: string; name: string }[] = [];
+    allGroups: { id: string; name: string; description: string }[] = [];
 
     constructor(
         private auth: AuthService,
         private router: Router,
         private msg: MessageService,
-        private confirm: ConfirmationService
+        private confirm: ConfirmationService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     async ngOnInit(): Promise<void> {
-        if (!this.auth.hasPermission('users:view')) { this.router.navigate(['/dashboard']); return; }
+        if (!this.auth.hasAnyPermission(['users:manage', 'user:create', 'user:edit', 'user:delete'])) { this.router.navigate(['/dashboard']); return; }
         this.loading = true;
         try {
             this.allPermissions = await this.auth.getAllPermissions();
@@ -51,12 +52,13 @@ export class UserManagementComponent implements OnInit {
 
     async loadUsers(): Promise<void> {
         this.users = await this.auth.getAllUsers();
+        this.cdr.detectChanges();
     }
 
     openNew(): void {
         this.currentUser = {
-            id: 0, username: '', email: '', password: '', full_name: '',
-            permissions: ['dashboard:view', 'profile:view', 'profile:edit'], groupIds: []
+            id: '', username: '', email: '', password: '', full_name: '',
+            permissions: ['tickets:view'], groupIds: []
         };
         this.isNew = true;
         this.dialogTitle = 'Nuevo Usuario';
@@ -113,7 +115,10 @@ export class UserManagementComponent implements OnInit {
             }
             await this.loadUsers();
             this.displayDialog = false;
-        } finally { this.loading = false; }
+        } finally { 
+            this.loading = false; 
+            this.cdr.detectChanges();
+        }
     }
 
     deleteUser(user: AppUser): void {
@@ -125,6 +130,7 @@ export class UserManagementComponent implements OnInit {
                 await this.auth.deleteUser(user.id);
                 await this.loadUsers();
                 this.msg.add({ severity: 'success', summary: 'Eliminado', detail: 'Usuario eliminado', life: 2000 });
+                this.cdr.detectChanges();
             }
         });
     }
@@ -135,12 +141,12 @@ export class UserManagementComponent implements OnInit {
         else this.currentUser.permissions.push(permName);
     }
 
-    toggleGroup(groupId: number): void {
+    toggleGroup(groupId: string): void {
         const idx = this.currentUser.groupIds.indexOf(groupId);
         if (idx >= 0) this.currentUser.groupIds.splice(idx, 1);
         else this.currentUser.groupIds.push(groupId);
     }
 
     hasPerm(name: string): boolean { return this.currentUser.permissions?.includes(name) ?? false; }
-    hasGroup(id: number): boolean { return this.currentUser.groupIds?.includes(id) ?? false; }
+    hasGroup(id: string): boolean { return this.currentUser.groupIds?.includes(id) ?? false; }
 }

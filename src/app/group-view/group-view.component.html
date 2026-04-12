@@ -5,7 +5,7 @@
             <h1><i class="pi pi-folder"></i> {{ group.name }}</h1>
             <p class="gv-desc">{{ group.description }}</p>
         </div>
-        @if (auth.hasPermission('tickets:create')) {
+        @if (auth.hasPermission('tickets:add')) {
         <p-button label="Crear Ticket" icon="pi pi-plus" (onClick)="goCreate()" />
         }
     </div>

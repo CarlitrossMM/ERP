@@ -32,8 +32,8 @@ export const routes: Routes = [
       { path: 'ticket-create', component: TicketCreateComponent },
       { path: 'ticket/:id', component: TicketDetailComponent },
       { path: 'profile', component: UserComponent },
-      { path: 'group-manage', component: GroupManagementComponent, canActivate: [permissionGuard('group:add', 'group:edit', 'group:delete')] },
-      { path: 'user-manage', component: UserManagementComponent, canActivate: [permissionGuard('users:view', 'users:create')] },
+      { path: 'group-manage', component: GroupManagementComponent, canActivate: [permissionGuard('group:add', 'group:edit', 'group:delete', 'groups:manage')] },
+      { path: 'user-manage', component: UserManagementComponent, canActivate: [permissionGuard('user:create', 'user:edit', 'user:delete', 'users:manage')] },
     ]
   }
 ];

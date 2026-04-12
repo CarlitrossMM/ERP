@@ -24,20 +24,19 @@ export class KanbanComponent implements OnInit {
     allTickets: Ticket[] = [];
     filteredTickets: Ticket[] = [];
     activeFilter = 'all';
-    llmModel = 'GPT-4o Turbo';
 
     constructor(private auth: AuthService, private ticketService: TicketService, private router: Router) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         const gid = this.auth.groupId;
         if (!gid) { this.router.navigate(['/groups']); return; }
-        this.allTickets = this.ticketService.getTicketsByGroup(gid);
+        this.allTickets = await this.ticketService.getTicketsByGroup(gid);
         this.filteredTickets = [...this.allTickets];
     }
 
     getColumnTickets(status: string): Ticket[] { return this.filteredTickets.filter(t => t.status === status); }
 
-    openTicket(id: number) { this.router.navigate(['/ticket', id]); }
+    openTicket(id: string) { this.router.navigate(['/ticket', id]); }
     goCreate() { this.router.navigate(['/ticket-create']); }
 
     drop(event: CdkDragDrop<Ticket[]>, status: 'Pendiente' | 'En progreso' | 'Revisión' | 'Hecho'): void {
@@ -45,29 +44,26 @@ export class KanbanComponent implements OnInit {
             moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
         } else {
             const ticket = event.previousContainer.data[event.previousIndex];
-            transferArrayItem(
-                event.previousContainer.data,
-                event.container.data,
-                event.previousIndex,
-                event.currentIndex
-            );
+            transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
             this.moveTicket(ticket, status);
         }
     }
 
-    moveTicket(ticket: Ticket, newStatus: 'Pendiente' | 'En progreso' | 'Revisión' | 'Hecho'): void {
+    async moveTicket(ticket: Ticket, newStatus: 'Pendiente' | 'En progreso' | 'Revisión' | 'Hecho'): Promise<void> {
         const t = this.allTickets.find(x => x.id === ticket.id);
         if (t) {
+            const userId = this.auth.user?.id ?? '';
+            const gid = this.auth.groupId ?? '';
+            await this.ticketService.updateTicketStatus(t.id, newStatus, userId, gid);
             t.status = newStatus;
             t.history.push({ action: `Estado → ${newStatus}`, user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
-            this.ticketService.updateTicket(t);
             this.applyFilter(this.activeFilter);
         }
     }
 
     applyFilter(filter: string): void {
         this.activeFilter = filter;
-        const uid = this.auth.user?.id ?? 0;
+        const uid = this.auth.user?.id ?? '';
         switch (filter) {
             case 'mine': this.filteredTickets = this.allTickets.filter(t => t.assignedToId === uid); break;
             case 'unassigned': this.filteredTickets = this.allTickets.filter(t => !t.assignedToId); break;

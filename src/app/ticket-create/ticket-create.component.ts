@@ -27,6 +27,7 @@ export class TicketCreateComponent implements OnInit {
     dueDate = '';
     statusOptions = ['Pendiente', 'En progreso', 'Revisión'].map(s => ({ label: s, value: s }));
     priorities: { label: string; value: string }[] = [];
+    loading = false;
 
     constructor(private auth: AuthService, private ticketService: TicketService, private router: Router, private msg: MessageService) { }
 
@@ -34,23 +35,29 @@ export class TicketCreateComponent implements OnInit {
         this.priorities = this.ticketService.getPriorities().map(p => ({ label: p.label, value: p.value }));
     }
 
-    create(): void {
+    async create(): Promise<void> {
         if (!this.title.trim()) {
             this.msg.add({ severity: 'warn', summary: 'Atención', detail: 'El título es obligatorio', life: 3000 }); return;
         }
-        const user = this.auth.user;
-        const gid = this.auth.groupId ?? 1;
-        const today = new Date().toISOString().split('T')[0];
-        const ticket = this.ticketService.addTicket({
-            title: this.title.trim(), description: this.description.trim(),
-            status: this.selectedStatus as any, assignedTo: this.assignedTo, assignedToId: 0,
-            createdBy: user?.full_name ?? '', createdById: user?.id ?? 0,
-            priority: this.selectedPriority, priorityLabel: this.priorities.find(p => p.value === this.selectedPriority)?.label ?? '',
-            createdDate: today, dueDate: this.dueDate || today, groupId: gid,
-            comments: [], history: [{ action: 'Ticket creado', user: user?.full_name ?? '', date: today }]
-        });
-        this.msg.add({ severity: 'success', summary: '¡Creado!', detail: `Ticket #${ticket.id} creado`, life: 2000 });
-        setTimeout(() => this.router.navigate(['/ticket', ticket.id]), 1000);
+        this.loading = true;
+        try {
+            const user = this.auth.user;
+            const gid = this.auth.groupId ?? '';
+            const today = new Date().toISOString().split('T')[0];
+            const ticket = await this.ticketService.addTicket({
+                title: this.title.trim(), description: this.description.trim(),
+                status: this.selectedStatus as any, assignedTo: this.assignedTo, assignedToId: '',
+                createdBy: user?.full_name ?? '', createdById: user?.id ?? '',
+                priority: this.selectedPriority, priorityLabel: this.priorities.find(p => p.value === this.selectedPriority)?.label ?? '',
+                createdDate: today, dueDate: this.dueDate || today, groupId: gid,
+            });
+            if (ticket) {
+                this.msg.add({ severity: 'success', summary: '¡Creado!', detail: `Ticket creado`, life: 2000 });
+                setTimeout(() => this.router.navigate(['/ticket', ticket.id]), 1000);
+            } else {
+                this.msg.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear el ticket', life: 3000 });
+            }
+        } finally { this.loading = false; }
     }
 
     cancel(): void { this.router.navigate(['/dashboard']); }

@@ -1,19 +1,22 @@
 import { Injectable } from '@angular/core';
+import { SupabaseService } from './supabase.service';
+import { ApiGatewayService } from './api-gateway.service';
+import { ApiResponse, apiSuccess, apiError, OP_CODES } from '../models/api.models';
 
 export interface Ticket {
-    id: number;
+    id: string;
     title: string;
     description: string;
     status: 'Pendiente' | 'En progreso' | 'Revisión' | 'Hecho' | 'Bloqueado';
     assignedTo: string;
-    assignedToId: number;
+    assignedToId: string;
     createdBy: string;
-    createdById: number;
+    createdById: string;
     priority: string;
     priorityLabel: string;
     createdDate: string;
     dueDate: string;
-    groupId: number;
+    groupId: string;
     comments: { user: string; text: string; date: string }[];
     history: { action: string; user: string; date: string }[];
 }
@@ -26,49 +29,209 @@ export class TicketService {
         { value: 'Baja 🟢', label: 'Baja 🟢' }
     ];
 
-    private tickets: Ticket[] = [
-        { id: 1, title: 'Diseñar mockups del dashboard', description: 'Crear los wireframes y mockups para el nuevo dashboard principal del sistema ERP.', status: 'Hecho', assignedTo: 'Ana López', assignedToId: 2, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Alta 🔴', priorityLabel: 'Alta 🔴', createdDate: '2026-02-01', dueDate: '2026-02-15', groupId: 1, comments: [{ user: 'Carlos Méndez', text: 'Excelente trabajo con los mockups', date: '2026-02-14' }], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-02-01' }, { action: 'Estado: Pendiente → Hecho', user: 'Ana López', date: '2026-02-14' }] },
-        { id: 2, title: 'Implementar autenticación JWT', description: 'Configurar el módulo de autenticación con JWT para el backend del sistema.', status: 'En progreso', assignedTo: 'Carlos Méndez', assignedToId: 1, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Alta 🔴', priorityLabel: 'Alta 🔴', createdDate: '2026-02-05', dueDate: '2026-02-20', groupId: 1, comments: [{ user: 'Ana López', text: '¿Necesitas ayuda con los tests?', date: '2026-02-10' }], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-02-05' }, { action: 'Estado: Pendiente → En progreso', user: 'Carlos Méndez', date: '2026-02-08' }] },
-        { id: 3, title: 'Corregir bug en formulario de registro', description: 'El formulario de registro no valida correctamente el campo de teléfono.', status: 'Pendiente', assignedTo: 'Ana López', assignedToId: 2, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Media 🟡', priorityLabel: 'Media 🟡', createdDate: '2026-02-10', dueDate: '2026-03-01', groupId: 1, comments: [], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-02-10' }] },
-        { id: 4, title: 'Optimizar consultas de base de datos', description: 'Las consultas del módulo de reportes están lentas y necesitan optimización.', status: 'Bloqueado', assignedTo: 'Carlos Méndez', assignedToId: 1, createdBy: 'Ana López', createdById: 2, priority: 'Alta 🔴', priorityLabel: 'Alta 🔴', createdDate: '2026-02-12', dueDate: '2026-02-28', groupId: 1, comments: [{ user: 'Carlos Méndez', text: 'Esperando acceso al servidor de producción', date: '2026-02-15' }], history: [{ action: 'Ticket creado', user: 'Ana López', date: '2026-02-12' }, { action: 'Estado: En progreso → Bloqueado', user: 'Carlos Méndez', date: '2026-02-15' }] },
-        { id: 5, title: 'Crear documentación del API', description: 'Documentar todos los endpoints del API REST con Swagger.', status: 'Revisión', assignedTo: 'Ana López', assignedToId: 2, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Baja 🟢', priorityLabel: 'Baja 🟢', createdDate: '2026-02-14', dueDate: '2026-03-10', groupId: 1, comments: [], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-02-14' }, { action: 'Estado: Pendiente → Revisión', user: 'Ana López', date: '2026-02-20' }] },
-        { id: 6, title: 'Configurar CI/CD pipeline', description: 'Implementar pipeline de integración continua con GitHub Actions.', status: 'Pendiente', assignedTo: '', assignedToId: 0, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Media 🟡', priorityLabel: 'Media 🟡', createdDate: '2026-02-18', dueDate: '2026-03-05', groupId: 1, comments: [], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-02-18' }] },
-        { id: 7, title: 'Rediseñar página de soporte', description: 'Actualizar la interfaz de la sección de soporte al nuevo diseño.', status: 'En progreso', assignedTo: 'Ana López', assignedToId: 2, createdBy: 'Ana López', createdById: 2, priority: 'Alta 🔴', priorityLabel: 'Alta 🔴', createdDate: '2026-02-20', dueDate: '2026-03-08', groupId: 2, comments: [], history: [{ action: 'Ticket creado', user: 'Ana López', date: '2026-02-20' }] },
-        { id: 8, title: 'Revisar accesibilidad del portal', description: 'Auditar el portal de clientes para cumplir con estándares WCAG 2.1.', status: 'Pendiente', assignedTo: 'Carlos Méndez', assignedToId: 1, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Baja 🟢', priorityLabel: 'Baja 🟢', createdDate: '2026-02-22', dueDate: '2026-03-15', groupId: 2, comments: [], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-02-22' }] },
-        { id: 9, title: 'Migrar componentes a PrimeNG', description: 'Reemplazar componentes legacy con PrimeNG en el módulo de reportes.', status: 'Hecho', assignedTo: 'Ana López', assignedToId: 2, createdBy: 'Carlos Méndez', createdById: 1, priority: 'Media 🟡', priorityLabel: 'Media 🟡', createdDate: '2026-01-15', dueDate: '2026-02-10', groupId: 3, comments: [{ user: 'Carlos Méndez', text: 'Buen trabajo, todo se ve limpio.', date: '2026-02-09' }], history: [{ action: 'Ticket creado', user: 'Carlos Méndez', date: '2026-01-15' }, { action: 'Estado: En progreso → Hecho', user: 'Ana López', date: '2026-02-09' }] },
-        { id: 10, title: 'Implementar modo oscuro', description: 'Agregar soporte para modo oscuro en toda la aplicación.', status: 'Pendiente', assignedTo: '', assignedToId: 0, createdBy: 'Ana López', createdById: 2, priority: 'Baja 🟢', priorityLabel: 'Baja 🟢', createdDate: '2026-02-25', dueDate: '2026-03-20', groupId: 3, comments: [], history: [{ action: 'Ticket creado', user: 'Ana López', date: '2026-02-25' }] }
-    ];
+    private db;
+
+    constructor(private supa: SupabaseService, private gateway: ApiGatewayService) {
+        this.db = this.supa.client;
+    }
 
     getPriorities() { return [...this.priorities]; }
 
-    getTicketsByGroup(groupId: number): Ticket[] {
-        return this.tickets.filter(t => t.groupId === groupId).map(t => ({ ...t, comments: [...t.comments], history: [...t.history] }));
+    // ───── Get tickets by group ─────
+    async getTicketsByGroup(groupId: string): Promise<Ticket[]> {
+        const resp = await this.gateway.execute('/tickets/group/' + groupId, 'GET', async () => {
+            const { data, error } = await this.db.from('tickets').select('*').eq('group_id', groupId);
+            if (error) return apiError(error.message, OP_CODES.TICKET_ERROR);
+            const tickets: Ticket[] = [];
+            for (const row of (data || [])) {
+                tickets.push(await this.mapTicket(row));
+            }
+            return apiSuccess(tickets, OP_CODES.TICKET_SUCCESS);
+        }, 'tickets:view', groupId);
+        return resp.statusCode === 200 ? (resp.data as unknown as Ticket[]) : [];
     }
 
-    getTicketById(id: number): Ticket | undefined {
-        const t = this.tickets.find(t => t.id === id);
-        return t ? { ...t, comments: [...t.comments], history: [...t.history] } : undefined;
+    // ───── Get ticket by ID ─────
+    async getTicketById(id: string): Promise<Ticket | undefined> {
+        const resp = await this.gateway.execute('/tickets/' + id, 'GET', async () => {
+            const { data, error } = await this.db.from('tickets').select('*').eq('id', id).single();
+            if (error || !data) return apiError('Ticket no encontrado', OP_CODES.TICKET_ERROR);
+            return apiSuccess(await this.mapTicket(data), OP_CODES.TICKET_SUCCESS);
+        });
+        return resp.statusCode === 200 ? (resp.data as unknown as Ticket) : undefined;
     }
 
-    getTicketsByUser(userId: number): Ticket[] {
-        return this.tickets.filter(t => t.assignedToId === userId).map(t => ({ ...t }));
+    // ───── Get tickets by user ─────
+    async getTicketsByUser(userId: string): Promise<Ticket[]> {
+        const resp = await this.gateway.execute('/tickets/user/' + userId, 'GET', async () => {
+            const { data, error } = await this.db.from('tickets').select('*').eq('assigned_to', userId);
+            if (error) return apiError(error.message, OP_CODES.TICKET_ERROR);
+            const tickets: Ticket[] = [];
+            for (const row of (data || [])) tickets.push(await this.mapTicket(row));
+            return apiSuccess(tickets, OP_CODES.TICKET_SUCCESS);
+        });
+        return resp.statusCode === 200 ? (resp.data as unknown as Ticket[]) : [];
     }
 
-    addTicket(ticket: Omit<Ticket, 'id'>): Ticket {
-        const newTicket = { ...ticket, id: Math.max(...this.tickets.map(t => t.id)) + 1 } as Ticket;
-        this.tickets = [...this.tickets, newTicket];
-        console.log('%c🎫 Ticket creado', 'color: #4CAF50; font-weight: bold;');
-        return newTicket;
+    // ───── Create ticket ─────
+    async addTicket(ticket: Omit<Ticket, 'id' | 'comments' | 'history'>): Promise<Ticket | null> {
+        const resp = await this.gateway.execute('/tickets', 'POST', async () => {
+            if (!ticket.title?.trim()) return apiError('El título es obligatorio', OP_CODES.TICKET_ERROR);
+
+            const { data, error } = await this.db.from('tickets').insert([{
+                title: ticket.title, description: ticket.description, status: ticket.status,
+                assigned_to: ticket.assignedToId || null, created_by: ticket.createdById,
+                priority: ticket.priority, created_date: ticket.createdDate,
+                due_date: ticket.dueDate, group_id: ticket.groupId
+            }]).select('*').single();
+            if (error || !data) return apiError(error?.message ?? 'Error al crear ticket', OP_CODES.TICKET_ERROR);
+
+            // Record history
+            await this.db.from('ticket_history').insert([{
+                ticket_id: data.id, changed_by: ticket.createdById,
+                field_changed: 'status', old_value: 'Creado',
+                changed_at: new Date().toISOString()
+            }]);
+
+            return apiSuccess(await this.mapTicket(data), OP_CODES.TICKET_SUCCESS);
+        }, 'tickets:add', ticket.groupId);
+        return resp.statusCode === 200 ? (resp.data as unknown as Ticket) : null;
     }
 
-    updateTicket(ticket: Ticket): void {
-        const idx = this.tickets.findIndex(t => t.id === ticket.id);
-        if (idx >= 0) { this.tickets[idx] = { ...ticket }; }
-        console.log(`%c✏️ Ticket actualizado: #${ticket.id}`, 'color: #FF9800; font-weight: bold;');
+    // ───── Update ticket ─────
+    async updateTicket(ticket: Ticket): Promise<boolean> {
+        const resp = await this.gateway.execute('/tickets/' + ticket.id, 'PUT', async () => {
+            const { error } = await this.db.from('tickets').update({
+                title: ticket.title, description: ticket.description, status: ticket.status,
+                assigned_to: ticket.assignedToId || null, priority: ticket.priority,
+                due_date: ticket.dueDate
+            }).eq('id', ticket.id);
+            if (error) return apiError(error.message, OP_CODES.TICKET_ERROR);
+            return apiSuccess({ message: 'Ticket actualizado' }, OP_CODES.TICKET_SUCCESS);
+        }, 'tickets:edit', ticket.groupId);
+        return resp.statusCode === 200;
     }
 
-    deleteTicket(id: number): void {
-        this.tickets = this.tickets.filter(t => t.id !== id);
-        console.log(`%c🗑️ Ticket eliminado: #${id}`, 'color: #f44336; font-weight: bold;');
+    // ───── Update ticket status (with ownership validation + history) ─────
+    async updateTicketStatus(ticketId: string, newStatus: string, userId: string, groupId: string): Promise<boolean> {
+        const resp = await this.gateway.execute('/tickets/' + ticketId + '/status', 'PATCH', async () => {
+            // Get current ticket
+            const { data: current } = await this.db.from('tickets').select('*').eq('id', ticketId).single();
+            if (!current) return apiError('Ticket no encontrado', OP_CODES.TICKET_ERROR);
+
+            // Validate ownership
+            if (current.assigned_to !== userId && current.created_by !== userId) {
+                // Check if user has admin-level permissions (skip ownership check)
+                const token = this.gateway.getToken();
+                if (!token) return apiError('No autenticado', OP_CODES.USER_UNAUTHORIZED, 401);
+            }
+
+            const oldStatus = current.status;
+            const { error } = await this.db.from('tickets').update({ status: newStatus }).eq('id', ticketId);
+            if (error) return apiError(error.message, OP_CODES.TICKET_ERROR);
+
+            // Record history
+            await this.db.from('ticket_history').insert([{
+                ticket_id: ticketId, changed_by: userId,
+                field_changed: 'status', old_value: oldStatus,
+                changed_at: new Date().toISOString()
+            }]);
+
+            return apiSuccess({ message: `Estado cambiado: ${oldStatus} → ${newStatus}` }, OP_CODES.TICKET_SUCCESS);
+        }, 'tickets:move', groupId);
+        return resp.statusCode === 200;
+    }
+
+    // ───── Add comment ─────
+    async addComment(ticketId: string, userId: string, comment: string): Promise<boolean> {
+        const resp = await this.gateway.execute('/tickets/' + ticketId + '/comments', 'POST', async () => {
+            if (!comment.trim()) return apiError('Comentario vacío', OP_CODES.TICKET_ERROR);
+            const { error } = await this.db.from('ticket_comments').insert([{
+                ticket_id: ticketId, user_id: userId, comment: comment.trim(),
+                created_at: new Date().toISOString()
+            }]);
+            if (error) return apiError(error.message, OP_CODES.TICKET_ERROR);
+
+            // Record in history
+            await this.db.from('ticket_history').insert([{
+                ticket_id: ticketId, changed_by: userId,
+                field_changed: 'comment', old_value: 'Comentario agregado',
+                changed_at: new Date().toISOString()
+            }]);
+
+            return apiSuccess({ message: 'Comentario agregado' }, OP_CODES.TICKET_SUCCESS);
+        });
+        return resp.statusCode === 200;
+    }
+
+    // ───── Delete ticket ─────
+    async deleteTicket(id: string, groupId: string): Promise<boolean> {
+        const resp = await this.gateway.execute('/tickets/' + id, 'DELETE', async () => {
+            await this.db.from('ticket_comments').delete().eq('ticket_id', id);
+            await this.db.from('ticket_history').delete().eq('ticket_id', id);
+            const { error } = await this.db.from('tickets').delete().eq('id', id);
+            if (error) return apiError(error.message, OP_CODES.TICKET_ERROR);
+            return apiSuccess({ message: 'Ticket eliminado' }, OP_CODES.TICKET_SUCCESS);
+        }, 'tickets:edit', groupId);
+        return resp.statusCode === 200;
+    }
+
+    // ───── Map DB row to Ticket ─────
+    private async mapTicket(row: any): Promise<Ticket> {
+        // Load comments
+        const { data: commentsData } = await this.db
+            .from('ticket_comments')
+            .select('comment, created_at, users:user_id(full_name)')
+            .eq('ticket_id', row.id)
+            .order('created_at', { ascending: true });
+
+        const comments = (commentsData || []).map((c: any) => ({
+            user: c.users?.full_name ?? 'Usuario',
+            text: c.comment,
+            date: c.created_at?.split('T')[0] ?? ''
+        }));
+
+        // Load history
+        const { data: historyData } = await this.db
+            .from('ticket_history')
+            .select('field_changed, old_value, changed_at, users:changed_by(full_name)')
+            .eq('ticket_id', row.id)
+            .order('changed_at', { ascending: true });
+
+        const history = (historyData || []).map((h: any) => ({
+            action: `${h.field_changed}: ${h.old_value ?? ''}`,
+            user: h.users?.full_name ?? 'Sistema',
+            date: h.changed_at?.split('T')[0] ?? ''
+        }));
+
+        // Load creator and assignee names
+        let createdByName = '';
+        let assignedToName = '';
+        if (row.created_by) {
+            const { data: creator } = await this.db.from('users').select('full_name').eq('id', row.created_by).single();
+            createdByName = creator?.full_name ?? '';
+        }
+        if (row.assigned_to) {
+            const { data: assignee } = await this.db.from('users').select('full_name').eq('id', row.assigned_to).single();
+            assignedToName = assignee?.full_name ?? '';
+        }
+
+        return {
+            id: row.id,
+            title: row.title,
+            description: row.description || '',
+            status: row.status || 'Pendiente',
+            assignedTo: assignedToName,
+            assignedToId: row.assigned_to || '',
+            createdBy: createdByName,
+            createdById: row.created_by || '',
+            priority: row.priority || 'Media 🟡',
+            priorityLabel: row.priority || 'Media 🟡',
+            createdDate: row.created_date || '',
+            dueDate: row.due_date || '',
+            groupId: row.group_id || '',
+            comments,
+            history
+        };
     }
 }

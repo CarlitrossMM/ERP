@@ -21,22 +21,20 @@ export class HomeComponent implements OnInit {
 
     constructor(private auth: AuthService, private ticketService: TicketService, private router: Router) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         if (!this.auth.user) { this.router.navigate(['/login']); return; }
         this.fullName = this.auth.user.full_name;
-        const userTickets = this.ticketService.getTicketsByUser(this.auth.user.id);
-        this.myTickets = userTickets;
-        this.stats.open = userTickets.filter(t => t.status === 'Pendiente').length;
-        this.stats.inProgress = userTickets.filter(t => t.status === 'En progreso').length;
-        this.stats.done = userTickets.filter(t => t.status === 'Hecho').length;
-        this.group = 'Equipo Dev, Soporte';
-        console.log('%c🏠 Home cargado', 'color: #4CAF50; font-weight: bold;');
+        this.myTickets = await this.ticketService.getTicketsByUser(this.auth.user.id);
+        this.stats.open = this.myTickets.filter(t => t.status === 'Pendiente').length;
+        this.stats.inProgress = this.myTickets.filter(t => t.status === 'En progreso').length;
+        this.stats.done = this.myTickets.filter(t => t.status === 'Hecho').length;
+        this.group = (this.auth.user.groups ?? []).map(g => g.name).join(', ') || 'Sin grupo';
     }
 
     getPrioritySeverity(p: string): "success" | "info" | "warn" | "danger" | "secondary" | undefined {
-        if (['紧急', '非常高'].includes(p)) return 'danger';
-        if (p === '高') return 'warn';
-        if (p === '中') return 'info';
+        if (p === 'Alta 🔴') return 'danger';
+        if (p === 'Media 🟡') return 'info';
+        if (p === 'Baja 🟢') return 'success';
         return 'secondary';
     }
 

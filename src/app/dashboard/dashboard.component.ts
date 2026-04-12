@@ -24,28 +24,30 @@ export class DashboardComponent implements OnInit {
 
     adminStats = { totalGroups: 0, totalUsers: 0, totalTickets: 0 };
     topGroups: { name: string; ticketCount: number }[] = [];
+    loading = true;
 
     constructor(public auth: AuthService, private ticketService: TicketService, private groupService: GroupService, private router: Router) { }
 
     async ngOnInit(): Promise<void> {
-        this.isAdmin = this.auth.hasPermission('admin:dashboard');
-
+        this.isAdmin = this.auth.isAdmin();
         if (this.isAdmin) {
             await this.loadAdminDashboard();
         } else {
-            this.loadUserDashboard();
+            await this.loadUserDashboard();
         }
+        this.loading = false;
     }
 
     private async loadAdminDashboard(): Promise<void> {
-        const allGroups = this.groupService.getGroups();
+        const allGroups = await this.groupService.getGroups();
         let allUsers: any[] = [];
         try { allUsers = await this.auth.getAllUsers(); } catch { }
 
         const allTickets: Ticket[] = [];
-        const ticketIds = new Set<number>();
+        const ticketIds = new Set<string>();
         for (const g of allGroups) {
-            for (const t of this.ticketService.getTicketsByGroup(g.id)) {
+            const gTickets = await this.ticketService.getTicketsByGroup(g.id);
+            for (const t of gTickets) {
                 if (!ticketIds.has(t.id)) { ticketIds.add(t.id); allTickets.push(t); }
             }
         }
@@ -65,23 +67,25 @@ export class DashboardComponent implements OnInit {
             review: allTickets.filter(t => t.status === 'Revisión').length
         };
 
-        this.topGroups = allGroups.map(g => ({
-            name: g.name,
-            ticketCount: this.ticketService.getTicketsByGroup(g.id).length
-        })).sort((a, b) => b.ticketCount - a.ticketCount);
-
+        this.topGroups = [];
+        for (const g of allGroups) {
+            const gTickets = await this.ticketService.getTicketsByGroup(g.id);
+            this.topGroups.push({ name: g.name, ticketCount: gTickets.length });
+        }
+        this.topGroups.sort((a, b) => b.ticketCount - a.ticketCount);
         this.recentTickets = allTickets.slice(0, 5);
     }
 
-    private loadUserDashboard(): void {
+    private async loadUserDashboard(): Promise<void> {
         if (!this.auth.user) return;
-        const userGroups = this.auth.user.groups || [];
+        const userGroups = await this.groupService.getUserGroups(this.auth.user.id);
         this.groupName = userGroups.length > 0 ? userGroups.map(g => g.name).join(', ') : 'Sin grupo';
 
-        const ticketIds = new Set<number>();
+        const ticketIds = new Set<string>();
         const allTickets: Ticket[] = [];
         for (const g of userGroups) {
-            for (const t of this.ticketService.getTicketsByGroup(g.id)) {
+            const gTickets = await this.ticketService.getTicketsByGroup(g.id);
+            for (const t of gTickets) {
                 if (!ticketIds.has(t.id)) { ticketIds.add(t.id); allTickets.push(t); }
             }
         }
@@ -102,7 +106,7 @@ export class DashboardComponent implements OnInit {
     goToCreate() { this.router.navigate(['/ticket-create']); }
     goToGroupManage() { this.router.navigate(['/group-manage']); }
     goToUserManage() { this.router.navigate(['/user-manage']); }
-    openTicket(id: number) { this.router.navigate(['/ticket', id]); }
+    openTicket(id: string) { this.router.navigate(['/ticket', id]); }
 
     getSeverity(status: string): "success" | "info" | "warn" | "danger" | "secondary" | undefined {
         switch (status) {

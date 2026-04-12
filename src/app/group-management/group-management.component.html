@@ -9,22 +9,18 @@
     <!-- Groups Table -->
     <p-card class="mb-16">
         <h3 class="section-title"><i class="pi pi-th-large"></i> Todos los Grupos ({{ groups.length }})</h3>
-        <p-table [value]="groups" [rowHover]="true" styleClass="p-datatable-sm">
+        <p-table [value]="groups" [rowHover]="true" [loading]="loading" styleClass="p-datatable-sm">
             <ng-template #header>
                 <tr>
-                    <th>ID</th>
                     <th>Nombre</th>
                     <th>Descripción</th>
-                    <th>Miembros</th>
                     <th>Acciones</th>
                 </tr>
             </ng-template>
             <ng-template #body let-g>
                 <tr>
-                    <td><p-tag [value]="'#' + g.id" severity="info" /></td>
                     <td><strong>{{ g.name }}</strong></td>
                     <td>{{ g.description }}</td>
-                    <td><p-tag [value]="g.members.length + ''" severity="secondary" /></td>
                     <td>
                         <div class="action-btns">
                             @if (canEdit) {
@@ -41,7 +37,7 @@
             </ng-template>
             <ng-template #emptymessage>
                 <tr>
-                    <td colspan="5" style="text-align: center; padding: 20px; color: #999;">No hay grupos registrados
+                    <td colspan="3" style="text-align: center; padding: 20px; color: #999;">No hay grupos registrados
                     </td>
                 </tr>
             </ng-template>
@@ -65,45 +61,13 @@
 </p-dialog>
 
 <!-- Edit Group Dialog -->
-<p-dialog [(visible)]="showEditDialog" header="Editar Grupo" [modal]="true" [style]="{width:'600px'}">
+<p-dialog [(visible)]="showEditDialog" header="Editar Grupo" [modal]="true" [style]="{width:'500px'}">
     @if (selectedGroup) {
     <div class="dialog-form">
         <div class="form-row"><label>Nombre del grupo</label><input pInputText [(ngModel)]="editName" class="w-full" />
         </div>
         <div class="form-row"><label>Descripción</label><textarea pTextarea [(ngModel)]="editDesc" rows="3"
                 class="w-full"></textarea></div>
-
-        <h4 class="section-title" style="margin-top: 16px;"><i class="pi pi-users"></i> Miembros ({{
-            selectedGroup.members.length }})</h4>
-        <div class="add-member">
-            <input pInputText [(ngModel)]="newMemberEmail" placeholder="Email del nuevo miembro" class="w-full"
-                (keyup.enter)="addMember()" />
-            <p-button label="Agregar" icon="pi pi-plus" size="small" (onClick)="addMember()" />
-        </div>
-        <p-table [value]="selectedGroup.members" [rowHover]="true" styleClass="p-datatable-sm">
-            <ng-template #header>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Email</th>
-                    <th>Rol</th>
-                    <th>Acción</th>
-                </tr>
-            </ng-template>
-            <ng-template #body let-m>
-                <tr>
-                    <td>{{ m.name }}</td>
-                    <td>{{ m.email }}</td>
-                    <td>{{ m.role }}</td>
-                    <td><p-button icon="pi pi-trash" [rounded]="true" severity="danger" size="small" [outlined]="true"
-                            (onClick)="removeMember(m.id, m.name)" /></td>
-                </tr>
-            </ng-template>
-            <ng-template #emptymessage>
-                <tr>
-                    <td colspan="4" style="text-align: center; padding: 12px; color: #999;">Sin miembros aún</td>
-                </tr>
-            </ng-template>
-        </p-table>
     </div>
     }
     <ng-template #footer>

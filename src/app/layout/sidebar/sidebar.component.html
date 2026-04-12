@@ -6,14 +6,12 @@
                 </div>
 
                 <div class="menu-section">
-                        @if (auth.hasPermission('dashboard:view')) {
                         <a routerLink="/dashboard" routerLinkActive="active" class="menu-item"><i
                                         class="pi pi-chart-bar"></i><span>Dashboard</span></a>
-                        }
                 </div>
 
-                <!-- Grupos — single entry for normal users -->
-                @if (auth.hasAnyPermission(['tickets:view', 'kanban:view'])) {
+                <!-- Grupos — visible for users with ticket view permissions -->
+                @if (auth.hasAnyPermission(['tickets:view'])) {
                 <div class="menu-section">
                         <a routerLink="/groups" routerLinkActive="active" class="menu-item"><i
                                         class="pi pi-th-large"></i><span>Grupos</span></a>
@@ -21,7 +19,7 @@
                 }
 
                 <!-- Admin section -->
-                @if (auth.hasAnyPermission(['group:add', 'group:edit', 'group:delete'])) {
+                @if (auth.hasAnyPermission(['group:add', 'group:edit', 'group:delete', 'groups:manage'])) {
                 <div class="menu-section">
                         <div class="section-label">Admin</div>
                         <a routerLink="/group-manage" routerLinkActive="active" class="menu-item"><i
@@ -29,7 +27,7 @@
                 </div>
                 }
 
-                @if (auth.hasPermission('users:view')) {
+                @if (auth.hasAnyPermission(['user:create', 'user:edit', 'user:delete', 'users:manage'])) {
                 <div class="menu-section">
                         <a routerLink="/user-manage" routerLinkActive="active" class="menu-item"><i
                                         class="pi pi-users"></i><span>Gestión Usuarios</span></a>

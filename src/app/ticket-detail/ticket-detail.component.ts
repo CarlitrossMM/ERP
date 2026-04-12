@@ -27,41 +27,45 @@ export class TicketDetailComponent implements OnInit {
     priorities: { label: string; value: string }[] = [];
     canEdit = false;
     canChangeStatus = false;
+    loading = true;
 
     constructor(private route: ActivatedRoute, private router: Router, private auth: AuthService, private ticketService: TicketService, private msg: MessageService) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         this.priorities = this.ticketService.getPriorities().map(p => ({ label: p.label, value: p.value }));
-        const id = Number(this.route.snapshot.paramMap.get('id'));
-        const t = this.ticketService.getTicketById(id);
+        const id = this.route.snapshot.paramMap.get('id') ?? '';
+        const t = await this.ticketService.getTicketById(id);
         if (!t) { this.router.navigate(['/dashboard']); return; }
         this.ticket = t;
-        const uid = this.auth.user?.id ?? 0;
+        const uid = this.auth.user?.id ?? '';
         this.canEdit = this.ticket.createdById === uid || this.auth.isSuperAdmin();
         this.canChangeStatus = this.canEdit || this.ticket.assignedToId === uid;
+        this.loading = false;
     }
 
-    saveEdit(): void {
+    async saveEdit(): Promise<void> {
         this.ticket.history.push({ action: 'Ticket editado', user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
-        this.ticketService.updateTicket(this.ticket);
+        await this.ticketService.updateTicket(this.ticket);
         this.editing = false;
         this.msg.add({ severity: 'success', summary: 'Guardado', detail: 'Ticket actualizado', life: 2000 });
     }
 
-    addComment(): void {
+    async addComment(): Promise<void> {
         if (!this.newComment.trim()) return;
+        const userId = this.auth.user?.id ?? '';
+        await this.ticketService.addComment(this.ticket.id, userId, this.newComment.trim());
         this.ticket.comments.push({ user: this.auth.user?.full_name ?? '', text: this.newComment.trim(), date: new Date().toISOString().split('T')[0] });
         this.ticket.history.push({ action: 'Comentario agregado', user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
-        this.ticketService.updateTicket(this.ticket);
         this.newComment = '';
         this.msg.add({ severity: 'info', summary: 'Comentario', detail: 'Comentario agregado', life: 2000 });
     }
 
-    changeStatus(newStatus: string): void {
+    async changeStatus(newStatus: string): Promise<void> {
         const oldStatus = this.ticket.status;
+        const userId = this.auth.user?.id ?? '';
+        await this.ticketService.updateTicketStatus(this.ticket.id, newStatus, userId, this.ticket.groupId);
         this.ticket.status = newStatus as Ticket['status'];
         this.ticket.history.push({ action: `Estado: ${oldStatus} → ${newStatus}`, user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
-        this.ticketService.updateTicket(this.ticket);
         this.msg.add({ severity: 'success', summary: 'Estado', detail: `Cambiado a ${newStatus}`, life: 2000 });
     }
 

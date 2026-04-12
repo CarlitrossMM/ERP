@@ -16,23 +16,26 @@ import { TicketService } from '../services/ticket.service';
     styleUrl: './group-select.component.css'
 })
 export class GroupSelectComponent implements OnInit {
-    groups: { id: number; name: string; description: string; ticketCount: number }[] = [];
+    groups: { id: string; name: string; description: string; ticketCount: number }[] = [];
 
     constructor(
         public auth: AuthService,
         private ticketService: TicketService,
+        private groupService: GroupService,
         private router: Router
     ) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
         if (!this.auth.user) { this.router.navigate(['/login']); return; }
-        this.groups = (this.auth.user.groups || []).map(g => ({
-            ...g,
-            ticketCount: this.ticketService.getTicketsByGroup(g.id).length
-        }));
+        const userGroups = await this.groupService.getUserGroups(this.auth.user.id);
+        this.groups = [];
+        for (const g of userGroups) {
+            const tickets = await this.ticketService.getTicketsByGroup(g.id);
+            this.groups.push({ ...g, ticketCount: tickets.length });
+        }
     }
 
-    viewGroup(groupId: number): void {
+    viewGroup(groupId: string): void {
         this.router.navigate(['/group', groupId]);
     }
 }

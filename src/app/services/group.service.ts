@@ -1,75 +1,95 @@
 import { Injectable } from '@angular/core';
+import { SupabaseService } from './supabase.service';
+import { ApiGatewayService } from './api-gateway.service';
+import { ApiResponse, apiSuccess, apiError, OP_CODES } from '../models/api.models';
 
 export interface GroupData {
-    id: number;
+    id: string;
     name: string;
     description: string;
-    icon: string;
-    members: { id: number; name: string; email: string; role: string }[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class GroupService {
-    private groups: GroupData[] = [
-        {
-            id: 1, name: 'Equipo Dev', description: 'Equipo principal de desarrollo de software', icon: 'pi pi-code',
-            members: [
-                { id: 1, name: 'Carlos Méndez', email: 'admin@erp.com', role: 'Lead' },
-                { id: 2, name: 'Ana López', email: 'user@erp.com', role: 'Developer' }
-            ]
-        },
-        {
-            id: 2, name: 'Soporte', description: 'Equipo de soporte técnico y atención al cliente', icon: 'pi pi-headphones',
-            members: [
-                { id: 1, name: 'Carlos Méndez', email: 'admin@erp.com', role: 'Manager' },
-                { id: 2, name: 'Ana López', email: 'user@erp.com', role: 'Agent' }
-            ]
-        },
-        {
-            id: 3, name: 'UX Design', description: 'Equipo de diseño de experiencia de usuario', icon: 'pi pi-palette',
-            members: [
-                { id: 1, name: 'Carlos Méndez', email: 'admin@erp.com', role: 'Reviewer' }
-            ]
-        }
-    ];
+    private db;
 
-    getGroups(): GroupData[] { return this.groups.map(g => ({ ...g, members: [...g.members] })); }
-    getGroupById(id: number): GroupData | undefined { const g = this.groups.find(g => g.id === id); return g ? { ...g, members: [...g.members] } : undefined; }
-    getUserGroups(userId: number): GroupData[] { return this.groups.filter(g => g.members.some(m => m.id === userId)).map(g => ({ ...g, members: [...g.members] })); }
-    getTotalGroups(): number { return this.groups.length; }
-
-    addGroup(name: string, description: string): GroupData {
-        const newId = Math.max(...this.groups.map(g => g.id), 0) + 1;
-        const icons = ['pi pi-folder', 'pi pi-briefcase', 'pi pi-star', 'pi pi-bolt', 'pi pi-flag'];
-        const newGroup: GroupData = {
-            id: newId,
-            name,
-            description,
-            icon: icons[newId % icons.length],
-            members: []
-        };
-        this.groups = [...this.groups, newGroup];
-        console.log(`%c📁 Grupo creado: ${name}`, 'color: #4CAF50; font-weight: bold;');
-        return newGroup;
+    constructor(private supa: SupabaseService, private gateway: ApiGatewayService) {
+        this.db = this.supa.client;
     }
 
-    deleteGroup(groupId: number): void {
-        this.groups = this.groups.filter(g => g.id !== groupId);
-        console.log(`%c🗑️ Grupo eliminado: #${groupId}`, 'color: #f44336; font-weight: bold;');
+    // ───── Get all groups ─────
+    async getGroups(): Promise<GroupData[]> {
+        const resp = await this.gateway.execute('/groups', 'GET', async () => {
+            const { data, error } = await this.db.from('groups').select('id, name, description');
+            if (error) return apiError(error.message, OP_CODES.GROUP_ERROR);
+            return apiSuccess(data ?? [], OP_CODES.GROUP_SUCCESS);
+        });
+        return resp.statusCode === 200 ? (resp.data as unknown as GroupData[]) : [];
     }
 
-    updateGroup(group: GroupData): void {
-        const idx = this.groups.findIndex(g => g.id === group.id);
-        if (idx >= 0) this.groups[idx] = { ...group, members: [...group.members] };
+    // ───── Get group by ID ─────
+    async getGroupById(id: string): Promise<GroupData | undefined> {
+        const resp = await this.gateway.execute('/groups/' + id, 'GET', async () => {
+            const { data, error } = await this.db.from('groups').select('id, name, description').eq('id', id).single();
+            if (error || !data) return apiError('Grupo no encontrado', OP_CODES.GROUP_ERROR);
+            return apiSuccess(data, OP_CODES.GROUP_SUCCESS);
+        });
+        return resp.statusCode === 200 ? (resp.data as unknown as GroupData) : undefined;
     }
 
-    addMember(groupId: number, member: { id: number; name: string; email: string; role: string }): void {
-        const g = this.groups.find(g => g.id === groupId);
-        if (g) g.members = [...g.members, member];
+    // ───── Get user's groups ─────
+    async getUserGroups(userId: string): Promise<GroupData[]> {
+        const resp = await this.gateway.execute('/groups/user/' + userId, 'GET', async () => {
+            const { data, error } = await this.db.from('user_groups')
+                .select('groups:group_id(id, name, description)')
+                .eq('user_id', userId);
+            if (error) return apiError(error.message, OP_CODES.GROUP_ERROR);
+            const groups = (data || []).map((r: any) => r.groups).filter(Boolean);
+            return apiSuccess(groups, OP_CODES.GROUP_SUCCESS);
+        });
+        return resp.statusCode === 200 ? (resp.data as unknown as GroupData[]) : [];
     }
 
-    removeMember(groupId: number, memberId: number): void {
-        const g = this.groups.find(g => g.id === groupId);
-        if (g) g.members = g.members.filter(m => m.id !== memberId);
+    // ───── Create group ─────
+    async addGroup(name: string, description: string): Promise<GroupData | null> {
+        const resp = await this.gateway.execute('/groups', 'POST', async () => {
+            if (!name.trim()) return apiError('El nombre es obligatorio', OP_CODES.GROUP_ERROR);
+            const { data, error } = await this.db.from('groups')
+                .insert([{ name: name.trim(), description: description.trim() }])
+                .select('id, name, description').single();
+            if (error || !data) return apiError(error?.message ?? 'Error al crear grupo', OP_CODES.GROUP_ERROR);
+            return apiSuccess(data, OP_CODES.GROUP_SUCCESS);
+        }, ['groups:manage', 'group:add']);
+        return resp.statusCode === 200 ? (resp.data as unknown as GroupData) : null;
+    }
+
+    // ───── Update group ─────
+    async updateGroup(group: GroupData): Promise<boolean> {
+        const resp = await this.gateway.execute('/groups/' + group.id, 'PUT', async () => {
+            const { error } = await this.db.from('groups')
+                .update({ name: group.name, description: group.description })
+                .eq('id', group.id);
+            if (error) return apiError(error.message, OP_CODES.GROUP_ERROR);
+            return apiSuccess({ message: 'Grupo actualizado' }, OP_CODES.GROUP_SUCCESS);
+        }, ['groups:manage', 'group:edit']);
+        return resp.statusCode === 200;
+    }
+
+    // ───── Delete group ─────
+    async deleteGroup(groupId: string): Promise<boolean> {
+        const resp = await this.gateway.execute('/groups/' + groupId, 'DELETE', async () => {
+            await this.db.from('user_groups').delete().eq('group_id', groupId);
+            await this.db.from('user_permissions').delete().eq('group_id', groupId);
+            const { error } = await this.db.from('groups').delete().eq('id', groupId);
+            if (error) return apiError(error.message, OP_CODES.GROUP_ERROR);
+            return apiSuccess({ message: 'Grupo eliminado' }, OP_CODES.GROUP_SUCCESS);
+        }, ['groups:manage', 'group:delete']);
+        return resp.statusCode === 200;
+    }
+
+    // ───── Helpers used by dashboard ─────
+    async getTotalGroups(): Promise<number> {
+        const groups = await this.getGroups();
+        return groups.length;
     }
 }

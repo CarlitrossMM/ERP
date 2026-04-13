@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -25,14 +25,20 @@ export class TicketListComponent implements OnInit {
     selectedStatus = '';
     selectedPriority = '';
     activeFilter = 'all';
+    private cdr = inject(ChangeDetectorRef);
 
-    constructor(private auth: AuthService, private ticketService: TicketService, private router: Router) { }
+    constructor(
+        private auth: AuthService, 
+        private ticketService: TicketService, 
+        private router: Router
+    ) { }
 
     async ngOnInit(): Promise<void> {
         const gid = this.auth.groupId;
         if (!gid) { this.router.navigate(['/groups']); return; }
         this.tickets = await this.ticketService.getTicketsByGroup(gid);
         this.filteredTickets = [...this.tickets];
+        this.cdr.detectChanges();
     }
 
     applyFilters(): void {

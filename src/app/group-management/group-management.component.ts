@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -37,14 +37,14 @@ export class GroupManagementComponent implements OnInit {
     canEdit = false;
     canDelete = false;
     loading = false;
+    private cdr = inject(ChangeDetectorRef);
 
     constructor(
         public auth: AuthService,
         private groupService: GroupService,
         private router: Router,
         private msg: MessageService,
-        private confirm: ConfirmationService,
-        private cdr: ChangeDetectorRef
+        private confirm: ConfirmationService
     ) { }
 
     async ngOnInit(): Promise<void> {

@@ -11,7 +11,6 @@
                 <tr>
                     <th>Grupo</th>
                     <th>Descripción</th>
-                    <th>Miembros</th>
                     <th>Tickets</th>
                     <th>Detalles</th>
                 </tr>
@@ -25,7 +24,6 @@
                         </div>
                     </td>
                     <td>{{ g.description }}</td>
-                    <td><p-tag [value]="g.members.length + ' miembros'" severity="info" /></td>
                     <td><p-tag [value]="g.ticketCount + ' tickets'" severity="success" /></td>
                     <td>
                         <p-button icon="pi pi-eye" [rounded]="true" size="small" [outlined]="true"

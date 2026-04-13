@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Card } from 'primeng/card';
@@ -7,7 +7,7 @@ import { Tag } from 'primeng/tag';
 import { TableModule } from 'primeng/table';
 import { AuthService } from '../services/auth.service';
 import { TicketService } from '../services/ticket.service';
-
+import { GroupService } from '../services/group.service';
 @Component({
     selector: 'app-group-select',
     standalone: true,
@@ -17,6 +17,7 @@ import { TicketService } from '../services/ticket.service';
 })
 export class GroupSelectComponent implements OnInit {
     groups: { id: string; name: string; description: string; ticketCount: number }[] = [];
+    private cdr = inject(ChangeDetectorRef);
 
     constructor(
         public auth: AuthService,
@@ -33,6 +34,7 @@ export class GroupSelectComponent implements OnInit {
             const tickets = await this.ticketService.getTicketsByGroup(g.id);
             this.groups.push({ ...g, ticketCount: tickets.length });
         }
+        this.cdr.detectChanges();
     }
 
     viewGroup(groupId: string): void {

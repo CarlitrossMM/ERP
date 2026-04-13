@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -31,13 +31,13 @@ export class UserManagementComponent implements OnInit {
     currentUser: any = {};
     allPermissions: { id: string; name: string }[] = [];
     allGroups: { id: string; name: string; description: string }[] = [];
+    private cdr = inject(ChangeDetectorRef);
 
     constructor(
         private auth: AuthService,
         private router: Router,
         private msg: MessageService,
-        private confirm: ConfirmationService,
-        private cdr: ChangeDetectorRef
+        private confirm: ConfirmationService
     ) { }
 
     async ngOnInit(): Promise<void> {

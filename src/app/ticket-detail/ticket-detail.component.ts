@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,8 +28,15 @@ export class TicketDetailComponent implements OnInit {
     canEdit = false;
     canChangeStatus = false;
     loading = true;
+    private cdr = inject(ChangeDetectorRef);
 
-    constructor(private route: ActivatedRoute, private router: Router, private auth: AuthService, private ticketService: TicketService, private msg: MessageService) { }
+    constructor(
+        private route: ActivatedRoute, 
+        private router: Router, 
+        private auth: AuthService, 
+        private ticketService: TicketService, 
+        private msg: MessageService
+    ) { }
 
     async ngOnInit(): Promise<void> {
         this.priorities = this.ticketService.getPriorities().map(p => ({ label: p.label, value: p.value }));
@@ -41,6 +48,7 @@ export class TicketDetailComponent implements OnInit {
         this.canEdit = this.ticket.createdById === uid || this.auth.isSuperAdmin();
         this.canChangeStatus = this.canEdit || this.ticket.assignedToId === uid;
         this.loading = false;
+        this.cdr.detectChanges();
     }
 
     async saveEdit(): Promise<void> {
@@ -48,6 +56,7 @@ export class TicketDetailComponent implements OnInit {
         await this.ticketService.updateTicket(this.ticket);
         this.editing = false;
         this.msg.add({ severity: 'success', summary: 'Guardado', detail: 'Ticket actualizado', life: 2000 });
+        this.cdr.detectChanges();
     }
 
     async addComment(): Promise<void> {
@@ -58,6 +67,7 @@ export class TicketDetailComponent implements OnInit {
         this.ticket.history.push({ action: 'Comentario agregado', user: this.auth.user?.full_name ?? '', date: new Date().toISOString().split('T')[0] });
         this.newComment = '';
         this.msg.add({ severity: 'info', summary: 'Comentario', detail: 'Comentario agregado', life: 2000 });
+        this.cdr.detectChanges();
     }
 
     async changeStatus(newStatus: string): Promise<void> {

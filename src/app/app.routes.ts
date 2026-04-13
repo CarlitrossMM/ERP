@@ -28,6 +28,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'groups', component: GroupSelectComponent },
       { path: 'group/:id', component: GroupViewComponent },
+      { path: 'kanban', component: KanbanComponent },
       { path: 'tickets', component: TicketListComponent },
       { path: 'ticket-create', component: TicketCreateComponent },
       { path: 'ticket/:id', component: TicketDetailComponent },

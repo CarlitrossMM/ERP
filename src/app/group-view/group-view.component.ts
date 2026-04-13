@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Card } from 'primeng/card';
@@ -8,6 +8,7 @@ import { TableModule } from 'primeng/table';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { AuthService } from '../services/auth.service';
 import { TicketService, Ticket } from '../services/ticket.service';
+import { GroupService } from '../services/group.service';
 
 @Component({
     selector: 'app-group-view',
@@ -22,6 +23,9 @@ export class GroupViewComponent implements OnInit {
     filteredTickets: Ticket[] = [];
     viewMode: 'table' | 'kanban' = 'table';
     activeFilter = 'all';
+
+    private groupService = inject(GroupService);
+    private cdr = inject(ChangeDetectorRef);
 
     columns = [
         { status: 'Pendiente' as const, label: 'Pendiente', icon: 'pi pi-clock', color: '#fb8c00' },
@@ -39,12 +43,13 @@ export class GroupViewComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         const id = this.route.snapshot.paramMap.get('id') ?? '';
-        const g = (this.auth.user?.groups ?? []).find(gr => gr.id === id);
+        const g = await this.groupService.getGroupById(id);
         if (!g) { this.router.navigate(['/dashboard']); return; }
         this.group = g;
         this.auth.selectGroup(id);
         this.tickets = await this.ticketService.getTicketsByGroup(id);
         this.filteredTickets = [...this.tickets];
+        this.cdr.detectChanges();
     }
 
     toggleView(mode: 'table' | 'kanban'): void { this.viewMode = mode; }

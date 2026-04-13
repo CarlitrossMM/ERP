@@ -81,7 +81,7 @@ export class TicketService {
             const { data, error } = await this.db.from('tickets').insert([{
                 title: ticket.title, description: ticket.description, status: ticket.status,
                 assigned_to: ticket.assignedToId || null, created_by: ticket.createdById,
-                priority: ticket.priority, created_date: ticket.createdDate,
+                priority: ticket.priority, created_at: ticket.createdDate,
                 due_date: ticket.dueDate, group_id: ticket.groupId
             }]).select('*').single();
             if (error || !data) return apiError(error?.message ?? 'Error al crear ticket', OP_CODES.TICKET_ERROR);
@@ -227,7 +227,7 @@ export class TicketService {
             createdById: row.created_by || '',
             priority: row.priority || 'Media 🟡',
             priorityLabel: row.priority || 'Media 🟡',
-            createdDate: row.created_date || '',
+            createdDate: row.created_at || '',
             dueDate: row.due_date || '',
             groupId: row.group_id || '',
             comments,

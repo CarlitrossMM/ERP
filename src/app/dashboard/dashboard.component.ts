@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Card } from 'primeng/card';
@@ -25,8 +25,14 @@ export class DashboardComponent implements OnInit {
     adminStats = { totalGroups: 0, totalUsers: 0, totalTickets: 0 };
     topGroups: { name: string; ticketCount: number }[] = [];
     loading = true;
+    private cdr = inject(ChangeDetectorRef);
 
-    constructor(public auth: AuthService, private ticketService: TicketService, private groupService: GroupService, private router: Router) { }
+    constructor(
+        public auth: AuthService, 
+        private ticketService: TicketService, 
+        private groupService: GroupService, 
+        private router: Router
+    ) { }
 
     async ngOnInit(): Promise<void> {
         this.isAdmin = this.auth.isAdmin();
@@ -36,6 +42,7 @@ export class DashboardComponent implements OnInit {
             await this.loadUserDashboard();
         }
         this.loading = false;
+        this.cdr.detectChanges();
     }
 
     private async loadAdminDashboard(): Promise<void> {

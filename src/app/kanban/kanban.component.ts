@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
@@ -24,6 +24,7 @@ export class KanbanComponent implements OnInit {
     allTickets: Ticket[] = [];
     filteredTickets: Ticket[] = [];
     activeFilter = 'all';
+    private cdr = inject(ChangeDetectorRef);
 
     constructor(private auth: AuthService, private ticketService: TicketService, private router: Router) { }
 
@@ -32,6 +33,7 @@ export class KanbanComponent implements OnInit {
         if (!gid) { this.router.navigate(['/groups']); return; }
         this.allTickets = await this.ticketService.getTicketsByGroup(gid);
         this.filteredTickets = [...this.allTickets];
+        this.cdr.detectChanges();
     }
 
     getColumnTickets(status: string): Ticket[] { return this.filteredTickets.filter(t => t.status === status); }
